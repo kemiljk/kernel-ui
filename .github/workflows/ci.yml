@@ -145,9 +145,7 @@ jobs:
 
       # Real act() steps against real Kernel React components on the built
       # agent bridge guide page, in every engine (the real-WebMCP check is
-      # Chromium-only and skips elsewhere). One retry: a Dialog-close timing
-      # race in the bridge's settle logic is known to flake and is being
-      # fixed at the source separately.
+      # Chromium-only and skips elsewhere).
       - name: Agent bridge browser check, all engines
         if: github.event_name == 'pull_request'
-        run: bun run test:agent-bridge --browser=all || (echo "::warning::agent bridge check failed once; retrying" && bun run test:agent-bridge --browser=all)
+        run: bun run test:agent-bridge --browser=all

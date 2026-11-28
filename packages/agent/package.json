@@ -1,6 +1,6 @@
 {
   "name": "@kernelui-lib/agent",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Let an in-page AI agent read and operate your UI through its real semantics: an accessibility-tree snapshot, act() steps that fire real DOM events, confirmation gates and WebMCP tools.",
   "license": "MIT",
   "author": "Karl Koch",
@@ -54,7 +54,7 @@
   },
   "scripts": {
     "generate": "node scripts/generate-components.mjs",
-    "build": "bun run --cwd ../registry build && node scripts/generate-components.mjs && node scripts/clean.mjs && tsc -p tsconfig.build.json",
+    "build": "node ../registry/scripts/build-once.mjs && node scripts/generate-components.mjs && node scripts/clean.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

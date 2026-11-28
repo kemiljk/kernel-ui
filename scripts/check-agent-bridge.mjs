@@ -28,6 +28,8 @@
  *   and is skipped elsewhere; the WebMCP mock runs everywhere. The Select
  *   check expects a base-select only where the engine supports
  *   `appearance: base-select`, and checks the native fallback otherwise.
+ * `--cpu-throttle=4` (or KERNEL_CPU_THROTTLE=4) slows the main page's CPU
+ * through CDP, the way a slow CI runner does, to shake out timing races.
  */
 import { spawnSync } from "node:child_process";
 import { createReadStream, existsSync, statSync } from "node:fs";
@@ -43,7 +45,7 @@ if (engines.length > 1) {
   const self = new URL(import.meta.url).pathname;
   const failed = engines.filter((engine) => {
     console.log(`\n── ${engine} ──`);
-    return spawnSync(process.execPath, [self, `--browser=${engine}`], { stdio: "inherit" }).status !== 0;
+    return spawnSync(process.execPath, [self, ...process.argv.slice(2).filter((a) => !a.startsWith("--browser")), `--browser=${engine}`], { stdio: "inherit" }).status !== 0;
   });
   if (failed.length) {
     console.error(`\ncheck-agent-bridge: failed in ${failed.join(", ")}.`);
@@ -110,6 +112,14 @@ const json = (value) => JSON.stringify(value);
 
 const context = await browser.newContext();
 const page = await context.newPage();
+const cpuThrottle = Number(
+  process.argv.find((arg) => arg.startsWith("--cpu-throttle="))?.split("=")[1] ?? process.env.KERNEL_CPU_THROTTLE ?? 1,
+);
+if (cpuThrottle > 1 && engine === "chromium") {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuThrottle });
+  console.log(`(CPU throttled ${cpuThrottle}x)`);
+}
 const errors = [];
 page.on("pageerror", (error) => errors.push(`${page.url()}: ${error.message}`));
 

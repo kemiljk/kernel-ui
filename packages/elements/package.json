@@ -1,6 +1,6 @@
 {
   "name": "@kernelui-lib/elements",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Kernel's components as native Custom Elements \u2014 framework-agnostic, light DOM, zero runtime dependencies.",
   "license": "MIT",
   "author": "Karl Koch",
@@ -49,7 +49,7 @@
   ],
   "sideEffects": true,
   "dependencies": {
-    "@kernelui-lib/styles": "^1.5.0"
+    "@kernelui-lib/styles": "^1.6.0"
   },
   "publishConfig": {
     "access": "public"
@@ -60,7 +60,7 @@
     "vite-plugin-dts": "^4.4.0"
   },
   "scripts": {
-    "build": "bun run --cwd ../registry build && vite build && node scripts/generate-manifest.mjs",
+    "build": "node ../registry/scripts/build-once.mjs && vite build && node scripts/generate-manifest.mjs",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
