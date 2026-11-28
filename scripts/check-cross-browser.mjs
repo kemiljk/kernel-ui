@@ -554,8 +554,15 @@ def("artifact-panel: overlay (narrow) traps focus and Escape closes", async (pag
     });
     assert(where === "inside" || where === "chrome", `Tab ${i + 1} reached ${where} behind the overlay`);
   }
+  // Escape is checked from a control in the dialog's own document: after
+  // the Tab walk, focus can be in the browser's chrome or inside the
+  // preview <iframe>, and a key pressed there never reaches this document
+  // (Firefox delivers it to the frame), which isn't what this checks.
+  const endedOn = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? "none");
+  await page.locator("dialog[open] button").first().focus();
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 });
+  const closed = await page.waitForFunction(() => !document.querySelector("dialog[open]"), null, { timeout: 3000 }).then(() => true, () => false);
+  assert(closed, `Escape from a button in the overlay didn't close it (the Tab walk ended on ${endedOn})`);
 }, { viewport: { width: 390, height: 844 }, hasTouch: true });
 
 def("schema-renderer: renders the sample form with labelled fields", async (page) => {
