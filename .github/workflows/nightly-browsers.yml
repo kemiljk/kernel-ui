@@ -1,0 +1,60 @@
+name: Nightly browsers
+
+# The full browser suite in Chromium, Firefox and WebKit. Pull requests run
+# these checks in Chromium only (see ci.yml) so they stay fast; this run
+# catches engine-specific regressions within a day. A failed scheduled run
+# emails the repository's maintainers; run it by hand from the Actions tab
+# (or `gh workflow run nightly-browsers.yml`) before a release.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-browsers
+  cancel-in-progress: true
+
+jobs:
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build packages
+        run: bun run --filter '@kernelui-lib/*' build
+
+      - name: Build docs
+        run: bun run docs:build
+
+      - name: Install Playwright ${{ matrix.browser }}
+        run: bunx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Accessibility check (axe)
+        run: bun run test:a11y --browser=${{ matrix.browser }}
+
+      - name: Pattern checks (@kernelui-lib/testing)
+        if: success() || failure()
+        run: bun run test:patterns --browser=${{ matrix.browser }} && bun run --cwd packages/testing test:browser --browser=${{ matrix.browser }}
+
+      - name: Cross-browser behaviour checks
+        if: success() || failure()
+        run: bun run test:cross-browser --browser=${{ matrix.browser }}
+
+      - name: Agent bridge browser check
+        if: success() || failure()
+        run: bun run test:agent-bridge --browser=${{ matrix.browser }}
