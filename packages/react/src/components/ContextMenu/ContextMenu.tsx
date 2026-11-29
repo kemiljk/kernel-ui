@@ -106,7 +106,11 @@ export function ContextMenu({ render, children, label, labels }: ContextMenuProp
     }
     setPosition({ top: event.clientY, left: event.clientX });
     setOpen(true);
-    menuRef.current?.showPopover();
+    try {
+      menuRef.current?.showPopover();
+    } catch {
+      /* a right-click while it's already showing */
+    }
     requestAnimationFrame(() => {
       if (menuRef.current) focusMenuOnOpen(menuRef.current, fromKeyboard ? "first" : "pointer");
     });

@@ -286,6 +286,11 @@ export const Sheet = forwardRef<HTMLDialogElement, SheetProps>(function Sheet(
           <span className={styles.handleBar} />
         </div>
       ) : null}
+      {/* Safari's floating toolbar tints the strip beneath it with a fixed
+          element it finds at the bottom edge. Inside a modal <dialog> that is
+          the scrim, unless the sheet offers a real element of its own; see
+          `.edge` in Sheet.module.css. */}
+      <span aria-hidden="true" data-slot="sheet-edge" className={styles.edge} />
       {/* Dialog gives one content wrapper for all children, so a footer put
           among them would scroll away with the rest. Sheet splits that wrapper
           into a scrolling body and a pinned footer instead, which is also what

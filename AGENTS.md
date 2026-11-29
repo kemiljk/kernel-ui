@@ -251,7 +251,10 @@ new component done, grep both `packages/react/src/index.ts` and
     `--kernel-scale-enter-lg` (0.98); menus and popovers from
     `--kernel-scale-enter`.
   - **Sheets and side panels** travel on `--kernel-ease-drawer` over
-    `--kernel-duration-sheet`.
+    `--kernel-duration-sheet`, and leave on `--kernel-ease-drawer-exit`
+    over `--kernel-duration-sheet-exit`. They slide and never fade (an
+    opacity fade made the exit invisible), and their scrim runs on the
+    same curve and duration, so the dim tracks the panel.
   - **Loops** use `--kernel-ease-loop` and `--kernel-duration-spin` /
     `-pulse` / `-shimmer`, never literal seconds. A loop that carries
     meaning (a busy spinner, indeterminate progress) is marked

@@ -118,6 +118,10 @@
   --kernel-dialog-translate: 0 100%;
 }
 
+/* A panel slides; it never fades. It stays opaque the whole way, so it reads
+   as one solid surface pulled in from (and pushed back to) its edge. Fading it
+   as well made the entrance look ghostly, and on the way out the panel went
+   transparent in the first frames, so the slide was never seen at all. */
 .kernel-Dialog-content[data-side="left"],
 .kernel-Dialog-content[data-side="right"],
 .kernel-Dialog-content[data-side="top"],
@@ -125,10 +129,9 @@
   margin: 0;
   border-radius: 0;
   scale: 1;
+  opacity: 1;
   translate: var(--kernel-dialog-translate);
-  transition:
-    opacity var(--kernel-duration-exit) var(--kernel-ease-overlay),
-    translate var(--kernel-duration-exit) var(--kernel-ease-overlay);
+  transition: translate var(--kernel-duration-sheet-exit) var(--kernel-ease-drawer-exit);
 }
 
 .kernel-Dialog-content[data-state="open"][data-side="left"],
@@ -139,21 +142,21 @@
   translate: 0 0;
   /* Panels travel a large share of the viewport, so they enter on the
      drawer curve: fast away from the edge, long settle. */
-  transition:
-    opacity var(--kernel-duration-enter) var(--kernel-ease-overlay),
-    translate var(--kernel-duration-sheet) var(--kernel-ease-drawer);
+  transition: translate var(--kernel-duration-sheet) var(--kernel-ease-drawer);
 }
 
+/* The exit is shorter than the entrance, on its own curve (see
+   --kernel-ease-drawer-exit). It used --kernel-duration-exit (150ms), which is
+   right for a menu but sent an 800px sheet a third of the way off screen in
+   the first frame: it read as a blink, not a slide. */
 .kernel-Dialog-content[data-state="closing"][data-side="left"],
 .kernel-Dialog-content[data-state="closing"][data-side="right"],
 .kernel-Dialog-content[data-state="closing"][data-side="top"],
 .kernel-Dialog-content[data-state="closing"][data-side="bottom"] {
   scale: 1;
-  opacity: 0;
+  opacity: 1;
   translate: var(--kernel-dialog-translate);
-  transition:
-    opacity var(--kernel-duration-exit) var(--kernel-ease-overlay),
-    translate var(--kernel-duration-exit) var(--kernel-ease-overlay);
+  transition: translate var(--kernel-duration-sheet-exit) var(--kernel-ease-drawer-exit);
 }
 
 @starting-style {
@@ -161,9 +164,9 @@
   .kernel-Dialog-content[data-state="open"][data-side="right"],
   .kernel-Dialog-content[data-state="open"][data-side="top"],
   .kernel-Dialog-content[data-state="open"][data-side="bottom"] {
-    opacity: 0;
     /* The center variant's starting style still matches a side sheet and
-       would otherwise hand it a scaled first frame that snaps to 1. */
+       would otherwise hand it a transparent, scaled first frame. */
+    opacity: 1;
     scale: 1;
     translate: var(--kernel-dialog-translate);
   }
@@ -203,6 +206,23 @@
 .kernel-Dialog-content[data-backdrop="transparent"]::backdrop {
   --kernel-dialog-backdrop-bg: transparent;
   --kernel-dialog-backdrop-filter: none;
+}
+
+/* A side panel's scrim tracks the panel: same curve and duration each way,
+   so the page dims exactly as far as the panel has travelled, the way the
+   drag gesture already maps it (Sheet's --kernel-sheet-drag-progress). */
+.kernel-Dialog-content[data-state="open"][data-side="left"]::backdrop,
+.kernel-Dialog-content[data-state="open"][data-side="right"]::backdrop,
+.kernel-Dialog-content[data-state="open"][data-side="top"]::backdrop,
+.kernel-Dialog-content[data-state="open"][data-side="bottom"]::backdrop {
+  transition: opacity var(--kernel-duration-sheet) var(--kernel-ease-drawer);
+}
+
+.kernel-Dialog-content[data-state="closing"][data-side="left"]::backdrop,
+.kernel-Dialog-content[data-state="closing"][data-side="right"]::backdrop,
+.kernel-Dialog-content[data-state="closing"][data-side="top"]::backdrop,
+.kernel-Dialog-content[data-state="closing"][data-side="bottom"]::backdrop {
+  transition: opacity var(--kernel-duration-sheet-exit) var(--kernel-ease-drawer-exit);
 }
 
 @starting-style {
@@ -280,6 +300,28 @@
   .kernel-Dialog-content[data-state="closing"][data-side="top"],
   .kernel-Dialog-content[data-state="closing"][data-side="bottom"] {
     translate: 0 0;
+  }
+
+  /* No travel, so a panel fades in instead of popping. Exits stay instant:
+     the exit wait resolves at once under reduced motion. */
+  .kernel-Dialog-content[data-state="open"][data-side="left"],
+  .kernel-Dialog-content[data-state="open"][data-side="right"],
+  .kernel-Dialog-content[data-state="open"][data-side="top"],
+  .kernel-Dialog-content[data-state="open"][data-side="bottom"],
+  .kernel-Dialog-content[data-state="open"][data-side="left"]::backdrop,
+  .kernel-Dialog-content[data-state="open"][data-side="right"]::backdrop,
+  .kernel-Dialog-content[data-state="open"][data-side="top"]::backdrop,
+  .kernel-Dialog-content[data-state="open"][data-side="bottom"]::backdrop {
+    transition: opacity var(--kernel-duration-enter) var(--kernel-ease-fade);
+  }
+
+  @starting-style {
+    .kernel-Dialog-content[data-state="open"][data-side="left"],
+    .kernel-Dialog-content[data-state="open"][data-side="right"],
+    .kernel-Dialog-content[data-state="open"][data-side="top"],
+    .kernel-Dialog-content[data-state="open"][data-side="bottom"] {
+      opacity: 0;
+    }
   }
 }
 
