@@ -568,9 +568,17 @@
 
     /* Sheets and drawers: the iOS sheet curve (via Ionic and Vaul), which
        leaves fast and settles long, at a duration that suits travelling a
-       large share of the viewport. Exits still use --kernel-duration-exit. */
+       large share of the viewport. The exit is shorter than the entrance
+       but long enough to read as the panel sliding away:
+       at --kernel-duration-exit an 800px sheet covered a third of its travel
+       in the first frame and just blinked out. */
     --kernel-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --kernel-duration-sheet: 400ms;
+    --kernel-duration-sheet-exit: 280ms;
+    /* Not the drawer curve: on the way out its long settle left a sliver of
+       sheet crawling off the screen edge for the last ~180ms. A gentle
+       ease-out (quadratic) moves at once and decelerates evenly instead. */
+    --kernel-ease-drawer-exit: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
     /* Loops: spinners, shimmer, pulsing dots. Continuous motion is linear,
        and one set of durations keeps every loading state moving at the same

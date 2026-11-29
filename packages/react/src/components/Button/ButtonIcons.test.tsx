@@ -56,4 +56,55 @@ describe("Button icon slots", () => {
     expect(button).not.toHaveAttribute("data-icon-start");
     expect(button).not.toHaveAttribute("data-icon-end");
   });
+
+  it("moves an svg child beside text into the leading slot", () => {
+    render(
+      <Button>
+        <svg width="16" height="16" />
+        Docs menu
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Docs menu" });
+    expect(button).toHaveAttribute("data-icon-start", "true");
+    expect(button).not.toHaveAttribute("data-icon-end");
+    expect(button.querySelector("[class*='icon'] > svg")).not.toBeNull();
+    expect(button.querySelector("[class*='label'] svg")).toBeNull();
+  });
+
+  it("moves a trailing svg child into the trailing slot", () => {
+    render(
+      <Button>
+        Next
+        <svg width="16" height="16" />
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Next" });
+    expect(button).toHaveAttribute("data-icon-end", "true");
+    expect(button).not.toHaveAttribute("data-icon-start");
+  });
+
+  it("marks an icon component at the label's edge after render", () => {
+    render(
+      <Button>
+        <Icon />
+        Docs menu
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Docs menu" });
+    const label = button.querySelector("[class*='label']");
+    expect(label).toHaveAttribute("data-edge-start");
+    expect(label).not.toHaveAttribute("data-edge-end");
+  });
+
+  it("doesn't mark a component child that renders text", () => {
+    const Trans = ({ children }: { children: string }) => <>{children}</>;
+    render(
+      <Button>
+        <Trans>Save</Trans>
+      </Button>,
+    );
+    const label = screen.getByRole("button").querySelector("[class*='label']");
+    expect(label).not.toHaveAttribute("data-edge-start");
+    expect(label).not.toHaveAttribute("data-edge-end");
+  });
 });

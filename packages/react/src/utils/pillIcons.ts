@@ -65,7 +65,44 @@ export function syncPillIcons(pill: HTMLElement) {
   set("data-icon-end", isIcon(nodes[nodes.length - 1]));
 }
 
+/**
+ * Marks a Button-style `.label` wrapper whose rendered content starts or ends
+ * with an icon, as `data-edge-start` / `data-edge-end`.
+ *
+ * A pill that wraps its children in a label span (Button) moves *certain*
+ * icons into its icon slots at render, but an icon component passed as a
+ * child alongside text (`<Button><MenuIcon /> Docs menu</Button>`) can't be
+ * told apart from a text component until it has rendered. Left in the label,
+ * that svg sat on the label's cap-height line box and knocked the text off
+ * centre. The pill's CSS reads these attributes to lay the edge icon out
+ * exactly like an icon slot instead, without React's DOM being moved.
+ */
+export function syncLabelEdgeIcons(label: HTMLElement) {
+  const nodes = [...label.childNodes].filter((node) =>
+    node.nodeType === Node.ELEMENT_NODE
+      ? true
+      : node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
+  );
+  const isIcon = (node: Node | undefined) =>
+    node instanceof Element && node.matches(ICON_SELECTOR) && node.getAttribute("data-icon") !== "false";
+  const set = (name: string, on: boolean) => (on ? label.setAttribute(name, "") : label.removeAttribute(name));
+  set("data-edge-start", isIcon(nodes[0]));
+  set("data-edge-end", isIcon(nodes[nodes.length - 1]));
+}
+
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** A ref for a pill's label wrapper that keeps `syncLabelEdgeIcons` current. */
+export function useLabelEdgeIconRef<T extends HTMLElement>(): RefCallback<T> {
+  const node = useRef<T | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    if (node.current) syncLabelEdgeIcons(node.current);
+  });
+  return useCallback((element: T | null) => {
+    node.current = element;
+    if (element) syncLabelEdgeIcons(element);
+  }, []);
+}
 
 /**
  * A ref for a pill element that re-checks its icons against the DOM after

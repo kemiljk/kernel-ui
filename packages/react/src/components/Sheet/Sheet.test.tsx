@@ -171,7 +171,7 @@ describe("Sheet", () => {
 
     // The handle comes first but is positioned, not flowed; the footer must come
     // after the body or it would scroll away with the content.
-    expect(parts).toEqual(["sheet-handle", "sheet-body", "sheet-footer"]);
+    expect(parts).toEqual(["sheet-handle", "sheet-edge", "sheet-body", "sheet-footer"]);
     expect(screen.getByRole("button", { name: "Inside" }).closest('[data-slot="sheet-body"]')).not.toBeNull();
   });
 

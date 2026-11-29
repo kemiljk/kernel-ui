@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { Children, forwardRef } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import {
   dataAttr,
@@ -7,7 +7,7 @@ import {
   type ClassNameValue,
   type RenderProp,
 } from "../../utils/polymorphic";
-import { pillIconAttrs } from "../../utils/pillIcons";
+import { isCertainIcon, useLabelEdgeIconRef } from "../../utils/pillIcons";
 import styles from "./Button.module.css";
 
 export interface ButtonState {
@@ -29,9 +29,10 @@ export interface ButtonProps
   /** Icon placed before the label: any `svg`, `img` or icon component.
    * It's drawn at `--kernel-icon-size` in a slot concentric with the
    * button's corner. With no label (or a lone icon as `children`) the
-   * button is icon-only: square, or a circle at Round. Pass icon components
-   * here rather than as children: a lone `svg`/`img` child is also treated
-   * as icon-only, but a component child is always treated as the label. */
+   * button is icon-only: square, or a circle at Round. An icon passed as the
+   * first or last child (`<Button><MenuIcon /> Menu</Button>`) lands in the
+   * same slot, but passing it here is clearer and is laid out before the
+   * first paint even without JavaScript. */
   iconStart?: ReactNode;
   /** Icon placed after the label. Same sizing as `iconStart`. */
   iconEnd?: ReactNode;
@@ -87,21 +88,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const isDisabled = disabled || loading;
 
-    // A lone svg/img (or data-icon element) passed as children is an
-    // icon-only button, the same as `iconStart` with no label. Only what is
+    // An svg/img (or data-icon element) first or last among the children
+    // moves into the matching icon slot, and a lone one makes an icon-only
+    // button, the same as `iconStart` with no label. Only what is
     // *certainly* an icon at render: a component child might render text
     // (<Trans>, an Astro slot), and promoting it would aria-hide the label.
-    // Pass component icons through iconStart/iconEnd.
-    const loneIcon =
-      !iconStart && !iconEnd && children != null
-        ? pillIconAttrs(children)
-        : {};
-    const leading = iconStart ?? (loneIcon["data-icon-start"] && loneIcon["data-icon-end"] ? children : null);
-    const label = leading === children ? null : children;
+    // An icon *component* at an edge stays in the label and is found after
+    // render instead (useLabelEdgeIconRef), which lays it out as a slot.
+    let labelNodes = Children.toArray(children).filter(
+      (node) => !(typeof node === "string" && node.trim() === ""),
+    );
+    let leading: ReactNode = iconStart ?? null;
+    let trailing: ReactNode = iconEnd ?? null;
+    if (leading == null && labelNodes.length > 0 && isCertainIcon(labelNodes[0])) {
+      leading = labelNodes[0];
+      labelNodes = labelNodes.slice(1);
+    }
+    if (trailing == null && labelNodes.length > 0 && isCertainIcon(labelNodes[labelNodes.length - 1])) {
+      trailing = labelNodes[labelNodes.length - 1];
+      labelNodes = labelNodes.slice(0, -1);
+    }
+    const label = labelNodes.length > 0 ? labelNodes : null;
+    const labelRef = useLabelEdgeIconRef<HTMLSpanElement>();
     // An icon with no label is both the first and last thing in the
     // button, so it takes both edge pulls and lands concentric.
-    const hasStart = Boolean(leading) || (Boolean(iconEnd) && !label);
-    const hasEnd = Boolean(iconEnd) || (Boolean(leading) && !label);
+    const hasStart = Boolean(leading) || (Boolean(trailing) && !label);
+    const hasEnd = Boolean(trailing) || (Boolean(leading) && !label);
 
     // A real <button> gets the native `disabled` attribute, which is the
     // only thing that reliably blocks click, keyboard activation, and
@@ -147,10 +159,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {leading}
               </span>
             ) : null}
-            {label ? <span className={styles.label}>{label}</span> : null}
-            {iconEnd ? (
+            {label ? (
+              <span ref={labelRef} className={styles.label}>
+                {label}
+              </span>
+            ) : null}
+            {trailing ? (
               <span className={styles.icon} aria-hidden="true">
-                {iconEnd}
+                {trailing}
               </span>
             ) : null}
             {loading ? (

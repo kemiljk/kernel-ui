@@ -19,7 +19,7 @@ function waitForDialogExit(node: HTMLDialogElement, signal: AbortSignal): Promis
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
 
   const exitMs =
-    parseCssMs(getComputedStyle(node).getPropertyValue("--kernel-duration-exit")) || 150;
+    parseCssMs(getComputedStyle(node).getPropertyValue("--kernel-duration-sheet-exit")) || 280;
   const timeoutMs = exitMs + 50;
 
   return new Promise((resolve) => {
@@ -117,9 +117,9 @@ export default function MobileNav({ children }: MobileNavProps) {
         size="sm"
         className="mobile-nav-trigger"
         aria-expanded={open}
+        iconStart={<HamburgerMenuIcon width="16" height="16" />}
         onClick={() => setOpen(true)}
       >
-        <HamburgerMenuIcon width="16" height="16" />
         Docs menu
       </Button>
       <Dialog

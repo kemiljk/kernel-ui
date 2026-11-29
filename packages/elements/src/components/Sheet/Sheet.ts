@@ -133,6 +133,7 @@ export class KernelSheet extends KernelDialog {
     this.drag = attachSheetDrag(dialog, () => this.dragOptions());
     this.syncHandle();
     this.restructureContent();
+    this.syncEdge();
 
     // Unlike React's, this listener runs for the element's whole life rather
     // than only while open: the attribute check is cheap, and a custom element
@@ -306,6 +307,20 @@ export class KernelSheet extends KernelDialog {
       content.append(footer);
       this.footerElement = footer;
     }
+  }
+
+  /** See `.edge` in Sheet.css: a real element (Safari ignores pseudo-elements)
+   * that a floating browser toolbar samples to tint the strip beneath it. */
+  private syncEdge() {
+    const dialog = this.native as HTMLDialogElement | null;
+    if (!dialog || dialog.querySelector(':scope [data-slot="sheet-edge"]')) return;
+    const edge = document.createElement("span");
+    edge.className = kernelClass("Sheet", "edge");
+    edge.setAttribute("data-slot", "sheet-edge");
+    edge.setAttribute("aria-hidden", "true");
+    // After the handle, matching React's order.
+    if (this.handleElement) this.handleElement.after(edge);
+    else (dialog.querySelector('[data-slot="dialog-content"]') ?? dialog).prepend(edge);
   }
 
   private syncHandle() {

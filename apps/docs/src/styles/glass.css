@@ -63,8 +63,11 @@
        right behind the Density and Dark mode rows. At 85% that fill bled
        through the blur as an orange halo. A full-width sheet gains little
        from seeing the page anyway, so it keeps the edge light and blur but
-       only lets 4% through. */
-    --glass-alpha-sheet: 96%;
+       is opaque. It used to let 4% through, but Safari's floating toolbar
+       tints the strip beneath it with the sheet's edge colour (Kernel's
+       sheet-edge element), which has to be solid, and 4% of grey scrim
+       through the sheet read as a visible seam against that strip. */
+    --glass-alpha-sheet: 100%;
     --glass-backdrop: blur(calc(var(--kernel-blur-backdrop) * 1.5)) saturate(1.4);
     --glass-backdrop-button: blur(calc(var(--kernel-blur-backdrop) * 2.25)) saturate(1.2);
   }
