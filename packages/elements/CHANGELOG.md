@@ -1,5 +1,27 @@
 # @kernelui-lib/elements
 
+## 1.8.1
+
+### Patch Changes
+
+- 242c34f: Cross-browser fixes found by running the browser checks in WebKit and under RTL.
+  
+  - **Focus returns to the opener in Safari.** WebKit never focuses a button when it's clicked or tapped, so a Dialog, Sheet, CommandPalette, ArtifactPanel overlay, DropdownMenu or Popover opened by a click restored focus to `<body>` on Escape or close, and the next Tab started from the top of the page. They now remember the control the pointer pressed and send focus back to it when focus would otherwise be lost. Focus the user already moved elsewhere is left alone, and Chromium and Firefox, which restore it natively, are unchanged. An outside press on a menu or popover still doesn't pull focus back.
+  - **Side sheets drag the right way under RTL.** `side="left"` and `side="right"` are logical, so in a right-to-left page a `left` sheet sits on the right-hand edge, but the drag engine read them as physical. Dragging such a sheet toward its own edge didn't dismiss it. The engine now flips the axis using the sheet's computed `direction`.
+  - **HoverCard: Escape stays dismissed.** A card that appears or animates under a pointer that hasn't moved gets boundary events the user never made. Firefox delivers them a frame or more late, so a `pointerenter` could land during the Escape exit and bring the card straight back. Hover is now ignored after Escape until the pointer actually leaves the trigger or card, or the trigger is focused again.
+- aac0b89: Fix a controlled `Popover` crashing on a real tap. `onOpenChange` fires from `beforetoggle`, while the browser is still showing the popover. A parent that set state there re-ran Popover's sync effect mid-show, and the `InvalidStateError` from `showPopover()` unmounted the whole tree. `ContextMenu` gets the same guard for a right-click while it's already open.
+  
+  Sheets and side `Dialog` panels now slide without fading, in both directions:
+  
+  - **Exit.** The panel used to go transparent on its first frame, so the slide was never seen. It now leaves over the new `--kernel-duration-sheet-exit` (280ms) on the new `--kernel-ease-drawer-exit` curve, instead of 150ms.
+  - **Scrim.** It follows the panel on the same curve and duration. On a `Sheet` it now fades in on open, where it used to appear at full strength on the first frame.
+  
+  A bottom `Sheet` now carries a hidden `data-slot="sheet-edge"` strip in its own colour. Safari's floating toolbar (iOS 26 and later) tints the strip of screen beneath it with that colour, so the sheet runs under the toolbar instead of ending in a grey band. Override the colour with `--kernel-sheet-edge-color` if the sheet's surface isn't `--kernel-color-surface-raised`.
+  
+  React `Button` now moves an `svg`/`img` passed as its first or last child into the icon slot. An icon component passed as a child, as in `<Button><MenuIcon /> Menu</Button>`, is laid out as a slot too. Before, it sat inside the label and pushed the text off centre.
+- Updated dependencies [aac0b89]
+  - @kernelui-lib/styles@1.7.0
+
 ## 1.8.0
 
 ### Minor Changes
