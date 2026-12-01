@@ -109,8 +109,19 @@ export function Popover({
     const node = popoverRef.current;
     if (!node) return;
     const isCurrentlyOpen = node.matches(":popover-open");
-    if (open && !isCurrentlyOpen) node.showPopover();
-    if (!open && isCurrentlyOpen) node.hidePopover();
+    // `onOpenChange` fires from `beforetoggle`, while the browser is still
+    // mid-show or mid-hide and before `:popover-open` flips. A controlled
+    // parent that sets state there can commit this effect inside that
+    // operation, and calling showPopover()/hidePopover() then throws
+    // InvalidStateError ("during another show operation"). The browser is
+    // already moving to the state `open` asks for, so there's nothing to do;
+    // uncaught, the throw unmounted the whole tree on a real tap.
+    try {
+      if (open && !isCurrentlyOpen) node.showPopover();
+      if (!open && isCurrentlyOpen) node.hidePopover();
+    } catch {
+      /* already showing or hiding, or disconnected */
+    }
   }, [open]);
 
   const trigger = renderElement(

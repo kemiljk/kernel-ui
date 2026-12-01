@@ -1,6 +1,6 @@
 {
   "name": "@kernelui-lib/cli",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Integration CLI and MCP server for Kernel UI: install, diagnose, look up exact component APIs, check code, and set up coding agents.",
   "license": "MIT",
   "author": "Karl Koch",
@@ -46,7 +46,7 @@
     "vitest": "^4.1.12"
   },
   "scripts": {
-    "build": "bun run --cwd ../registry build && bun scripts/bundle-registry.mjs && tsc",
+    "build": "node ../registry/scripts/build-once.mjs && bun scripts/bundle-registry.mjs && tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "prepublishOnly": "npm run build"

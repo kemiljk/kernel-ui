@@ -165,6 +165,45 @@
   display: inline-flex;
 }
 
+/* An icon component passed as a child next to the text can't be moved into an
+   .icon slot at render (it might have rendered text), so it stays in the label
+   and React marks the edge after render (data-edge-start/-end). The label then
+   drops out of the layout and the edge icon is laid out exactly like a slot:
+   same box, same baseline offset, same pull toward the corner. Without this it
+   sat on the label's cap-height line box and pushed the text off centre. */
+.kernel-Button-label:is([data-edge-start], [data-edge-end]) {
+  display: contents;
+}
+
+.kernel-Button-root .kernel-Button-label[data-edge-start] > :first-child,
+.kernel-Button-root .kernel-Button-label[data-edge-end] > :last-child {
+  box-sizing: content-box;
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: var(--pill-py);
+  inline-size: var(--kernel-icon-size);
+  block-size: var(--kernel-icon-size);
+  max-inline-size: none;
+  padding: max(0px, (var(--pill-lh) - var(--kernel-icon-size)) / 2);
+}
+
+.kernel-Button-root .kernel-Button-label[data-edge-start] > :first-child {
+  margin-inline-start: var(--pill-icon-edge);
+}
+
+.kernel-Button-root .kernel-Button-label[data-edge-end] > :last-child {
+  margin-inline-end: var(--pill-icon-edge);
+}
+
+/* Only an icon in the label: an icon-only button, as for a lone .icon. */
+.kernel-Button-root:has(> .kernel-Button-label[data-edge-start][data-edge-end]:only-of-type) {
+  padding-inline: var(--pill-py);
+}
+
+.kernel-Button-root .kernel-Button-label[data-edge-start][data-edge-end] > :only-child {
+  margin-inline: 0;
+}
+
 .kernel-Button-icon {
   display: inline-flex;
   flex: none;

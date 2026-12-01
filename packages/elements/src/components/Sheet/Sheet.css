@@ -69,8 +69,8 @@
    transition finishes — by which point there is nothing left to watch. */
 .kernel-Sheet-sheet[data-closing][data-side] {
   transition:
-    translate var(--kernel-duration-exit) var(--kernel-ease-overlay),
-    overlay var(--kernel-duration-exit) allow-discrete;
+    translate var(--kernel-duration-sheet-exit) var(--kernel-ease-drawer-exit),
+    overlay var(--kernel-duration-sheet-exit) allow-discrete;
 }
 
 /* Dialog's content wrapper is Sheet's layout column, holding the scrolling body
@@ -201,6 +201,15 @@
    opacity for the whole exit instead of fading it out. */
 .kernel-Sheet-sheet[open]:not([data-closing])::backdrop {
   opacity: var(--kernel-sheet-drag-progress, 1);
+}
+
+/* That rule outranks Dialog's own `@starting-style` reset for the scrim, so
+   without a matching one here the scrim skipped its fade and appeared at full
+   strength on the first frame of the open. */
+@starting-style {
+  .kernel-Sheet-sheet[open]:not([data-closing])::backdrop {
+    opacity: 0;
+  }
 }
 
 /* `overlay ... allow-discrete` is what lets the exit animate at all, but it also
@@ -427,6 +436,43 @@
 
 .kernel-Sheet-sheet[data-dragging] .kernel-Sheet-handle {
   cursor: grabbing;
+}
+
+/* Floating browser toolbars (Safari on iOS 26 and later) leave a strip of
+   screen under the toolbar that the page can't paint. Safari tints it with the
+   colour of a fixed element it finds touching the bottom edge, and in a modal
+   <dialog> it never picks the dialog itself: it picked the scrim, so an open
+   bottom sheet ended in a grey band under the toolbar. A real fixed element
+   inside the dialog *is* picked (a pseudo-element isn't, and one thinner than
+   a few pixels isn't either), so an attached bottom sheet carries this strip
+   in its own colour. Safari takes the *topmost* thing at the edge, so the
+   strip sits above everything else in the sheet: a decorative overlay (the
+   docs' glass edge light is an `::after`) otherwise wins and Safari falls back
+   to the page colour. It's exactly as tall as --kernel-padding-sheet, so all
+   it ever covers is the sheet's own bottom padding, in the sheet's own colour,
+   and the sheet's `translate` makes it travel with the sheet. Override the
+   colour with --kernel-sheet-edge-color if the sheet's surface isn't
+   --kernel-color-surface-raised. */
+.kernel-Sheet-edge {
+  display: none;
+}
+
+.kernel-Sheet-sheet[data-side="bottom"]:not(.kernel-Sheet-inset) .kernel-Sheet-edge {
+  display: block;
+  position: fixed;
+  z-index: 2147483647;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: var(--kernel-padding-sheet);
+  background-color: var(--kernel-sheet-edge-color, var(--kernel-color-surface-raised));
+  pointer-events: none;
+}
+
+.kernel-Sheet-sheet[data-side="bottom"]:not(.kernel-Sheet-inset):has([data-slot="sheet-footer"]) .kernel-Sheet-edge {
+  background-color: var(
+    --kernel-sheet-edge-color,
+    var(--kernel-sheet-footer-bg, var(--kernel-color-surface-raised))
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

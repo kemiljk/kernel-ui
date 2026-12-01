@@ -185,6 +185,11 @@
   background-color: var(--kernel-color-accent);
 }
 
+/* Adjacent-month padding days stay readable for sighted users (they're
+   painted, even though aria-hidden keeps them out of the a11y tree).
+   `--kernel-color-text-muted` already clears WCAG AA 4.5:1; stacking
+   opacity on top dropped the effective contrast and failed axe whenever
+   a month's first row showed outside days (date-dependent). */
 .kernel-DateRangePicker-outsideDay {
   display: inline-flex;
   align-items: center;
@@ -193,7 +198,6 @@
   block-size: var(--kernel-space-8);
   aspect-ratio: 1;
   color: var(--kernel-color-text-muted);
-  opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {

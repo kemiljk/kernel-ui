@@ -1,6 +1,6 @@
 {
   "name": "@kernelui-lib/testing",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "WAI-ARIA pattern and Kernel UI component checks for your own test suite: roles, accessible names, state consistency and keyboard behaviour, in jsdom, happy-dom or a real browser.",
   "license": "MIT",
   "author": "Karl Koch",
@@ -54,7 +54,7 @@
   },
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "build": "bun run --cwd ../registry build && node scripts/generate.mjs && node scripts/build.mjs",
+    "build": "node ../registry/scripts/build-once.mjs && node scripts/generate.mjs && node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:browser": "node scripts/smoke-playwright.mjs"
