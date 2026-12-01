@@ -1,9 +1,11 @@
 # @kernelui-lib/eslint-plugin
 
-ESLint rules for [Kernel UI](https://www.kernelui.com). They catch the mistakes people and coding agents make most often with Kernel, and every message names the fix, so an agent running lint can correct itself.
+ESLint and Oxlint rules for [Kernel UI](https://www.kernelui.com). They catch the mistakes people and coding agents make most often with Kernel, and every message names the fix, so an agent running lint can correct itself.
+
+## ESLint
 
 ```bash
-npm install -D @kernelui-lib/eslint-plugin
+npm install -D eslint @kernelui-lib/eslint-plugin
 ```
 
 ```js
@@ -12,6 +14,21 @@ import kernel from "@kernelui-lib/eslint-plugin";
 
 export default [kernel.configs.recommended];
 ```
+
+## Oxlint
+
+```bash
+npm install -D oxlint @kernelui-lib/eslint-plugin
+```
+
+```js
+// oxlint.config.mts
+import kernel from "@kernelui-lib/eslint-plugin/oxlint";
+
+export default { extends: [kernel] };
+```
+
+The preset uses Oxlint's [JavaScript plugin API](https://oxc.rs/docs/guide/usage/linter/js-plugins) and is tested with Oxlint 1.96.0. Use Node.js 22.18 or newer for the config shown above.
 
 Components are recognised by their import from `@kernelui-lib/react` (aliases included), so components with the same name from other libraries are left alone. Exact props come from Kernel's source, bundled with the plugin version.
 
@@ -26,4 +43,4 @@ Components are recognised by their import from `@kernelui-lib/react` (aliases in
 | `kernel/no-raw-colors` | warn | Raw colours in inline styles instead of `--kernel-*` tokens |
 | `kernel/prefer-kernel-components` | warn | shadcn/ui or Radix imports Kernel replaces |
 
-The same checks without ESLint: `npx @kernelui-lib/cli check <files>`, or the `check_code` tool in Kernel's MCP server.
+For a standalone check, run `npx @kernelui-lib/cli check <files>` or use the `check_code` tool in Kernel's MCP server.

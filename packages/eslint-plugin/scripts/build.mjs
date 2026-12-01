@@ -5,7 +5,7 @@
  * published plugin knows every Kernel component's exact props for the
  * version it ships with and needs no runtime dependencies.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,4 +70,7 @@ writeFileSync(
     `export const FOREIGN_PROPS = ${JSON.stringify(FOREIGN_PROPS, null, 2)};\n` +
     `export const FIELD_COMPONENTS = ${JSON.stringify(FIELD_COMPONENTS)};\n`,
 );
+for (const file of ["oxlint.js", "oxlint.d.ts"]) {
+  copyFileSync(join(pkg, "src", file), join(pkg, "dist", file));
+}
 console.log(`[eslint-plugin] built dist/ with props for ${Object.keys(PROPS).length} components`);

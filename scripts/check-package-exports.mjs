@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checks what @kernelui-lib/react, @kernelui-lib/elements,
- * @kernelui-lib/testing and @kernelui-lib/agent would publish,
+ * @kernelui-lib/testing, @kernelui-lib/agent and @kernelui-lib/eslint-plugin would publish,
  * against their built dist/. Builds nothing: run it after the package
  * builds. Fails when
  *
@@ -45,6 +45,7 @@ function checkTargets(pkgDir) {
 checkTargets("packages/react");
 checkTargets("packages/testing");
 checkTargets("packages/agent");
+checkTargets("packages/eslint-plugin");
 const elementsPkg = checkTargets("packages/elements");
 if (!elementsPkg.customElements) fail(`${elementsPkg.name}: package.json has no "customElements" field`);
 
