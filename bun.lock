@@ -66,7 +66,7 @@
     },
     "packages/agent": {
       "name": "@kernelui-lib/agent",
-      "version": "0.0.0",
+      "version": "0.1.1",
       "devDependencies": {
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
@@ -85,7 +85,7 @@
     },
     "packages/cli": {
       "name": "@kernelui-lib/cli",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "bin": {
         "kernel": "./dist/index.js",
       },
@@ -97,9 +97,9 @@
     },
     "packages/elements": {
       "name": "@kernelui-lib/elements",
-      "version": "1.7.0",
+      "version": "1.8.1",
       "dependencies": {
-        "@kernelui-lib/styles": "^1.5.0",
+        "@kernelui-lib/styles": "^1.7.0",
       },
       "devDependencies": {
         "typescript": "^5.7.3",
@@ -120,9 +120,9 @@
     },
     "packages/react": {
       "name": "@kernelui-lib/react",
-      "version": "1.7.0",
+      "version": "1.8.1",
       "dependencies": {
-        "@kernelui-lib/styles": "^1.5.0",
+        "@kernelui-lib/styles": "^1.7.0",
       },
       "devDependencies": {
         "@testing-library/jest-dom": "^7.0.1",
@@ -154,14 +154,14 @@
     },
     "packages/styles": {
       "name": "@kernelui-lib/styles",
-      "version": "1.5.0",
+      "version": "1.7.0",
       "devDependencies": {
         "culori": "^4.0.2",
       },
     },
     "packages/testing": {
       "name": "@kernelui-lib/testing",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "devDependencies": {
         "happy-dom": "^18.0.1",
         "jsdom": "^26.1.0",
