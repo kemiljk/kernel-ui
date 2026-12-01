@@ -1,5 +1,11 @@
 # @kernelui-lib/eslint-plugin
 
+## 0.2.0
+
+### Minor Changes
+
+- 3af179b: Use Kernel's recommended rules in Oxlint by extending `@kernelui-lib/eslint-plugin/oxlint`. Both linters share the same eight rules and severities. Projects that use Oxlint can install the package without installing ESLint.
+
 ## 0.1.0
 
 ### Minor Changes
