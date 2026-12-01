@@ -8,6 +8,12 @@
  * chrome is not part of the published packages. Fails on any serious or
  * critical violation; minor and moderate ones are listed but don't fail.
  *
+ * `Date` is pinned to FIXED_TIME so calendar demos (DatePicker /
+ * DateRangePicker) always render the same month — including leading
+ * outside days — instead of flipping with the wall clock. December 15
+ * 2025 falls on a Monday-start month, so the first grid row always has
+ * an adjacent-month cell for contrast to check.
+ *
  * Usage: build the docs first (`bun run docs:build`), then
  *   node scripts/check-a11y.mjs            # all components
  *   node scripts/check-a11y.mjs button tabs   # only these slugs
@@ -29,6 +35,23 @@ if (!existsSync(dist)) {
   console.error("check-a11y: apps/docs/dist not found. Run `bun run docs:build` first.");
   process.exit(1);
 }
+
+/** Wall-clock freeze for demos that call `new Date()` (calendars, Footer year). */
+const FIXED_TIME = new Date("2025-12-15T12:00:00");
+/** Overrides `Date` / `Date.now` without faking timers, so hydration still runs. */
+const PIN_DATE = `(() => {
+  const fixed = ${FIXED_TIME.getTime()};
+  const RealDate = Date;
+  function FakeDate(...args) {
+    if (new.target) return args.length === 0 ? new RealDate(fixed) : new RealDate(...args);
+    return args.length === 0 ? RealDate(fixed) : RealDate(...args);
+  }
+  FakeDate.prototype = RealDate.prototype;
+  FakeDate.now = () => fixed;
+  FakeDate.parse = RealDate.parse;
+  FakeDate.UTC = RealDate.UTC;
+  globalThis.Date = FakeDate;
+})();`;
 
 const registry = JSON.parse(readFileSync(join(root, "apps/docs/public/registry.json"), "utf8"));
 const engines = parseBrowsers(process.argv.slice(2), { script: "check-a11y" });
@@ -60,6 +83,7 @@ for (const engine of engines) {
   const browser = await launchBrowser(engine);
   for (const scheme of SCHEMES) {
     const context = await browser.newContext({ colorScheme: scheme });
+    await context.addInitScript(PIN_DATE);
     await context.addInitScript((s) => {
       try {
         localStorage.setItem("kernel:color-scheme", s);
