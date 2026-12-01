@@ -1,5 +1,12 @@
 # @kernelui-lib/react
 
+## 1.8.2
+
+### Patch Changes
+
+- 3c2c305: DatePicker and DateRangePicker outside-month day numbers no longer stack `opacity: 0.4` on `--kernel-color-text-muted`. The muted token already meets WCAG AA 4.5:1; the extra opacity dropped effective contrast and failed axe whenever a month's first row showed adjacent-month days (for example December 2026).
+- a40adb8: Adapt package tests for Vitest 4, which no longer re-exports Node types from its main entry. Add `@types/node` and switch schema/registry tests to `fileURLToPath` / `import.meta.url`.
+
 ## 1.8.1
 
 ### Patch Changes

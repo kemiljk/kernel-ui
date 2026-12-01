@@ -1,6 +1,6 @@
 {
   "name": "@kernelui-lib/elements",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "Kernel's components as native Custom Elements \u2014 framework-agnostic, light DOM, zero runtime dependencies.",
   "license": "MIT",
   "author": "Karl Koch",
