@@ -1,0 +1,22 @@
+{
+  "landmines/no-conditional-expect": {
+    "packages/react/src/parity.test.tsx": 2
+  },
+  "landmines/no-fixed-sleep": {
+    "packages/agent/tests/bridge.test.ts": 1,
+    "packages/react/src/changeReasons.test.tsx": 2,
+    "packages/react/src/components/ModelPicker/ModelPicker.test.tsx": 3,
+    "packages/testing/scripts/smoke-playwright.mjs": 2,
+    "scripts/check-a11y.mjs": 2,
+    "scripts/check-agent-bridge.mjs": 5,
+    "scripts/check-cross-browser.mjs": 20,
+    "scripts/check-glass-scope.mjs": 2,
+    "scripts/check-patterns.mjs": 11,
+    "scripts/disclosure-docs-check.mjs": 5,
+    "scripts/disclosure-filmstrip.mjs": 2,
+    "scripts/disclosure-motion-check.mjs": 8
+  },
+  "landmines/no-imported-mutation": {
+    "packages/eslint-plugin/tests/rules.test.js": 3
+  }
+}

@@ -40,6 +40,11 @@ const eslintSnippet = `// eslint.config.js
 import kernel from "@kernelui-lib/eslint-plugin";
 
 export default [kernel.configs.recommended];`;
+
+const oxlintSnippet = `// oxlint.config.mts
+import kernel from "@kernelui-lib/eslint-plugin/oxlint";
+
+export default { extends: [kernel] };`;
 ---
 
 <BaseLayout title="AI agents" description="Set up Claude Code, Cursor, VS Code or any coding agent to build with Kernel: one command installs skills, an MCP server with exact props, and a code check." withSidebar>
@@ -139,13 +144,16 @@ export default [kernel.configs.recommended];`;
 
     <h2 id="lint">Lint rules</h2>
     <p>
-      For the same checks in your editor and CI on every save, add the ESLint
-      plugin. It recognises Kernel components by their import, and every
-      message says how to fix the problem.
+      Install <code>@kernelui-lib/eslint-plugin</code> to run Kernel's rules
+      in your editor and in CI with ESLint or Oxlint. Both presets recognise
+      Kernel components by their import and explain how to fix each problem.
     </p>
+    <h3>ESLint</h3>
     <CodeBlock code={eslintSnippet} lang="tsx" />
+    <h3>Oxlint</h3>
+    <CodeBlock code={oxlintSnippet} lang="tsx" />
     <div class="docs-table-scroll"><table class="docs-table">
-      <caption>Rules in kernel.configs.recommended.</caption>
+      <caption>Recommended rules for ESLint and Oxlint.</caption>
       <thead><tr><th scope="col">Rule</th><th scope="col">Catches</th></tr></thead>
       <tbody>
         <tr id="lint-no-foreign-props"><td><code>no-foreign-props</code> (error)</td><td>Props from other libraries: <code>asChild</code>, <code>leftIcon</code>, <code>isDisabled</code>…, with Kernel's equivalent</td></tr>

@@ -32,6 +32,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Lint source and tests
+        run: bun run lint:oxlint
+
       - name: Require Changeset for package changes
         if: github.event_name == 'pull_request'
         env:
@@ -100,7 +107,7 @@ jobs:
       - name: Test CLI package
         run: bun run --cwd packages/cli test
 
-      - name: Test ESLint plugin
+      - name: Test Kernel rules with ESLint and Oxlint
         run: bun run --cwd packages/eslint-plugin test
 
       - name: Test testing kit

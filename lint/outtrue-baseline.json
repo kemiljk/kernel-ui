@@ -1,0 +1,25 @@
+{
+  "layout-only-classname": {
+    "apps/docs/src/components/CommandPalette.tsx": 1,
+    "apps/docs/src/components/CopyButton.tsx": 1,
+    "apps/docs/src/components/demos/DensityDemo.tsx": 1,
+    "apps/docs/src/components/demos/IconSetsDemo.tsx": 2,
+    "apps/docs/src/components/home/InstallCommand.tsx": 1,
+    "apps/docs/src/components/home/PlatformTabs.tsx": 1,
+    "apps/docs/src/components/home/Releases.tsx": 1,
+    "apps/docs/src/components/MobileHeaderNav.tsx": 3,
+    "apps/docs/src/components/MobileNav.tsx": 1,
+    "apps/docs/src/components/OpenSourceCallout.tsx": 1,
+    "apps/docs/src/components/Playground.tsx": 3,
+    "apps/docs/src/components/ThemeMenu.tsx": 2,
+    "apps/docs/src/components/UsageToggle.tsx": 3
+  },
+  "no-raw-values": {
+    "apps/docs/src/components/demos/ArtifactPanelDemo.tsx": 1,
+    "apps/docs/src/components/MobileHeaderNav.tsx": 1
+  },
+  "one-way-imports": {
+    "packages/react/src/utils/pillIcons.test.tsx": 2,
+    "packages/react/src/utils/warnDeprecated.test.tsx": 1
+  }
+}
