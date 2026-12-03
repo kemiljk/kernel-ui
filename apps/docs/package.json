@@ -22,9 +22,9 @@
     "@kernelui-lib/styles": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-icons": "^1.3.2",
-    "@tabler/icons-react": "^3.53.0",
+    "@tabler/icons-react": "^3.54.0",
     "astro": "^7.4.12",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
