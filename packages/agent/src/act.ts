@@ -300,6 +300,41 @@ function closePicker(select: HTMLSelectElement) {
   }
 }
 
+/** Resolves once a popover has left `:popover-open` (or left the DOM),
+ * or with `false` after `timeout` ms. Manual popovers (Kernel Combobox,
+ * ContextMenu, …) keep `:popover-open` through their exit transition and
+ * only call `hidePopover()` afterwards — `act()`'s animation settle can
+ * finish while the listbox is still in the top layer, so a select that
+ * only waited on animations would snapshot options the user has already
+ * dismissed. Waiting on the popover itself keeps a slow or WebKit runner
+ * from reading the snapshot mid-exit. */
+function popoverClosed(el: Element, timeout = 3000): Promise<boolean> {
+  if (!el.isConnected || !isPopoverOpen(el)) return Promise.resolve(true);
+  const win = view(el);
+  return new Promise((resolve) => {
+    let raf = 0;
+    const done = (closed: boolean) => {
+      el.removeEventListener("toggle", onToggle);
+      if (typeof win.cancelAnimationFrame === "function") win.cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      resolve(closed);
+    };
+    const onToggle = () => {
+      if (!el.isConnected || !isPopoverOpen(el)) done(true);
+    };
+    const tick = () => {
+      if (!el.isConnected || !isPopoverOpen(el)) {
+        done(true);
+        return;
+      }
+      raf = typeof win.requestAnimationFrame === "function" ? win.requestAnimationFrame(tick) : (win.setTimeout(tick, 16) as unknown as number);
+    };
+    el.addEventListener("toggle", onToggle);
+    tick();
+    const timer = setTimeout(() => done(!el.isConnected || !isPopoverOpen(el)), timeout);
+  });
+}
+
 /** Opens or closes an ARIA combobox's popup. A click is the first try, but
  * many comboboxes open on focus and ignore a click on an already-focused
  * input, so the APG key follows if it didn't take: ArrowDown to open,
@@ -308,11 +343,21 @@ async function toggleCombobox(el: Element, want: boolean): Promise<ActOutcome> {
   const win = view(el);
   press(el);
   await nextFrame(win);
-  if (expandedState(el) === want) return {};
+  if (expandedState(el) === want) {
+    if (!want) {
+      const popup = popupOf(el);
+      if (popup) await popoverClosed(popup);
+    }
+    return {};
+  }
   pressKey(el, want ? "ArrowDown" : "Escape");
   await nextFrame(win);
   if (expandedState(el) !== want && expandedState(el) !== undefined) {
     throw new StepError(`The combobox didn't ${want ? "open" : "close"} on click or ${want ? "ArrowDown" : "Escape"}.`);
+  }
+  if (!want) {
+    const popup = popupOf(el);
+    if (popup) await popoverClosed(popup);
   }
   return {};
 }
@@ -370,6 +415,12 @@ export async function selectOption(el: Element, args: AgentStep["args"]): Promis
     if (option.getAttribute("aria-disabled") === "true") throw new StepError(`Option "${value}" is disabled.`);
     press(option);
     await nextFrame(view(el));
+  }
+  // A combobox that collapsed after the choice may still be playing its
+  // listbox exit: `aria-expanded` is already false, but a manual popover
+  // stays `:popover-open` until `hidePopover()` after the transition.
+  if (role === "combobox" && expandedState(el) !== true && popup) {
+    await popoverClosed(popup);
   }
   return {};
 }

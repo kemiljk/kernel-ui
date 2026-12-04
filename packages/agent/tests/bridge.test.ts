@@ -591,6 +591,56 @@ describe("comboboxes that open on focus", () => {
     expect(result.ok).toBe(true);
     expect(input.value).toBe("Nuxt");
   });
+
+  it("waits for a combobox listbox that leaves :popover-open after its exit transition", async () => {
+    // Kernel's Combobox flips aria-expanded immediately and only calls
+    // hidePopover() after waitForExitTransition. On WebKit that can land
+    // after act()'s animation settle, so the after-snapshot still saw
+    // options (nightly browsers run 47258932347).
+    const root = mount(`
+      <label for="fw">Framework</label>
+      <input id="fw" role="combobox" aria-expanded="false" aria-controls="lb" />
+      <div role="listbox" id="lb" popover="manual"><div role="option">Astro</div><div role="option">Nuxt</div></div>`);
+    const input = document.getElementById("fw") as HTMLInputElement;
+    const list = document.getElementById("lb")!;
+    let popoverOpen = false;
+    const originalMatches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selectors: string) {
+      if (this === list && selectors.includes(":popover-open")) return popoverOpen;
+      return originalMatches.call(this, selectors);
+    });
+    const setOpen = (open: boolean) => {
+      input.setAttribute("aria-expanded", String(open));
+      if (open) {
+        popoverOpen = true;
+        return;
+      }
+      // Match usePopoverExit: collapse ARIA now, leave the top layer until
+      // the exit transition would have finished.
+      setTimeout(() => {
+        popoverOpen = false;
+        list.dispatchEvent(new Event("toggle"));
+      }, 400);
+    };
+    input.addEventListener("focus", () => setOpen(true));
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") setOpen(true);
+      if (event.key === "Escape") setOpen(false);
+    });
+    for (const option of Array.from(list.querySelectorAll('[role="option"]'))) {
+      option.addEventListener("click", () => {
+        input.value = option.textContent!;
+        setOpen(false);
+      });
+    }
+    const bridge = createAgentBridge({ root });
+    const ref = find(bridge, "combobox", "Framework").ref!;
+    const result = await bridge.act({ steps: [{ ref, action: "select", args: { value: "Nuxt" } }] });
+    expect(result.ok).toBe(true);
+    expect(input.value).toBe("Nuxt");
+    expect(popoverOpen).toBe(false);
+    expect(bridge.query({ role: "option" })).toHaveLength(0);
+  });
 });
 
 describe("grids", () => {
