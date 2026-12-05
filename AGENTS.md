@@ -218,7 +218,8 @@ new component done, grep both `packages/react/src/index.ts` and
   `--kernel-focus-offset` (2px, the default),
   `--kernel-focus-offset-inset` (−2px, for rings that would be clipped or
   collide with a flush neighbour) or `--kernel-focus-offset-tight` (1px,
-  for a ring that traces a text field's own border). Never a literal.
+  for a ring that traces a text field's own border). `bun run test:css`
+  rejects a length literal there; `0` is no offset and stays allowed.
 - **Motion baseline** (tokens in `packages/styles/src/tokens.css`, craft
   bar from [transitions.dev](https://transitions.dev/) + Emil): enter with
   `--kernel-ease-overlay` / `--kernel-ease-out`, never `ease-in` on
@@ -338,7 +339,9 @@ new component done, grep both `packages/react/src/index.ts` and
   counterpart, a black-alpha colour in a `:hover`/`:active` rule (use
   `--kernel-color-overlay-hover`), and a literal duration or easing in a
   `transition`/`animation` (use the `--kernel-duration-*`/`--kernel-ease-*`
-  tokens; `--kernel-ease-fade` is the linear crossfade). Allowlist a real
+  tokens; `--kernel-ease-fade` is the linear crossfade), and a length
+  literal in `outline-offset` (use `--kernel-focus-offset`, `-inset` or
+  `-tight`; `0` is no offset). Allowlist a real
   exception in or directly above the rule with
   `/* kernel-allow: <check> — reason */`.
 - `bun run test:size` (`scripts/check-size.mjs`, after a build) — gzip and
