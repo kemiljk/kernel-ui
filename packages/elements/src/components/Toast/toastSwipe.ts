@@ -1,7 +1,6 @@
 /**
  * Swipe-to-dismiss for one toast. Framework-free so `<ToastViewport>` and
- * `<kernel-toast-viewport>` run the same engine; kept in lockstep with
- * `packages/react/src/components/Toast/toastSwipe.ts`.
+ * `<kernel-toast-viewport>` run the same engine.
  *
  * The gesture runs along the inline axis toward the viewport's own edge —
  * inline-end, which is right in a left-to-right page and left in a

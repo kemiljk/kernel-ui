@@ -101,6 +101,12 @@ jobs:
       - name: Component parity (React and elements)
         run: bun run test:parity
 
+      # Shared engines are copied between the packages (they don't share
+      # runtime code). A fix typed into one copy and not the other — Sheet's
+      # snapTo only reading bottom snaps — passes review otherwise.
+      - name: Lockstep copies (React and elements)
+        run: bun run test:lockstep
+
       - name: Test React package
         run: bun run --cwd packages/react test
 

@@ -1,13 +1,6 @@
 /**
  * Drag-to-dismiss for an element that is already positioned and animated by
- * CSS — in Kernel's case a `<dialog side="…">`. Framework-free on purpose:
- * `useSheetDrag` wraps this for React, and `@kernelui-lib/elements` ships the
- * same engine for `<kernel-sheet>`.
- *
- * Kept in lockstep with `packages/elements/src/utils/sheetDrag.ts` (the two
- * packages deliberately don't share code — `exitTransition.ts` and
- * `detailsTransition.ts` are duplicated the same way), so any fix here belongs
- * in both files or neither.
+ * CSS — in Kernel's case a `<dialog side="…">`.
  *
  * The engine never owns the resting position. It writes an inline `translate`
  * while the finger is down and clears it on release, letting the component's
