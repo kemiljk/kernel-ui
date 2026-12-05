@@ -25,6 +25,7 @@
     "test:motion": "node scripts/disclosure-motion-check.mjs",
     "test:shape": "node scripts/check-shape-pairing.mjs",
     "test:css": "node scripts/check-css-conventions.mjs",
+    "test:popover": "node scripts/check-popover-open.mjs",
     "test:size": "node scripts/check-size.mjs",
     "test:svg": "node scripts/check-svg-size.mjs",
     "test:contrast": "node scripts/check-contrast.mjs",

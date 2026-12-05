@@ -98,6 +98,12 @@ jobs:
       - name: CSS conventions (RTL, hover colour, motion tokens)
         run: bun run test:css
 
+      # A layout property in :popover-open reverts when the close starts,
+      # while the panel is still on screen. The docs theme menu collapsed
+      # its sections this way on every close.
+      - name: Popover-open rules carry no layout
+        run: bun run test:popover
+
       - name: Component parity (React and elements)
         run: bun run test:parity
 

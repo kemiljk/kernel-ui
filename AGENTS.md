@@ -270,16 +270,12 @@ new component done, grep both `packages/react/src/index.ts` and
     shorter than the entrance.
   - **Explicit `behavior: "smooth"`** in JS ignores the CSS preference, so
     check `prefersReducedMotion()` first.
-- **Only `display` may live in a `:popover-open` rule.** `:popover-open`
-  stops matching the moment a popover starts closing, but the panel is
-  still on screen for the whole exit — `display` survives that because
-  it's transitioned with `allow-discrete`, and *nothing else does*. Put
-  `flex-direction`, `gap`, `padding`, or any other layout property in
-  that rule and it reverts at the start of the exit, so the panel's
-  contents re-lay-out while animating away. The docs site's theme menu
-  had exactly this: two stacked sections collapsing into a gapless row
-  for the length of every close. Style the panel unconditionally; scope
-  only `display` to `:popover-open`.
+- **No layout in a `:popover-open` rule.** The selector stops matching
+  when the close starts, while the panel is still on screen. `display`
+  survives (`allow-discrete`); `flex-direction`, `gap`, `padding` and
+  the rest snap back and the panel re-lays-out mid-exit. Opacity, scale,
+  translate and `transition` may stay, because reverting to the
+  unconditional rule is the exit. `bun run test:popover` enforces it.
 
 ## Known gotchas (hit these once already; don't re-hit them)
 
@@ -332,6 +328,10 @@ new component done, grep both `packages/react/src/index.ts` and
   double-clicks a disclosure.
 - `bun run test:contrast` (`scripts/check-contrast.mjs`) — APCA and WCAG 2
   targets for the semantic colour tokens, every preset, light and dark.
+- `bun run test:popover` (`scripts/check-popover-open.mjs`) — fails when
+  a `:popover-open` rule sets a layout property. That selector stops
+  matching when the close starts, so the property snaps back while the
+  panel is still on screen. Move it to the unconditional rule.
 - `bun run test:css` (`scripts/check-css-conventions.mjs`) — fails on a
   physical direction (`left`, `margin-right`, a horizontal `translate`,
   `linear-gradient(to right …)`) with no `:dir(rtl)` + `[dir="rtl"]`
