@@ -21,8 +21,6 @@
  * per-frame recurrence `v += attraction * (target - x)` and `v *= 1 - friction`
  * as an ODE in frame-time makes `attraction` the spring constant and
  * `-ln(1 - friction)` the decay rate.
- *
- * Kept in lockstep with `packages/elements/src/utils/spring.ts`.
  */
 
 /** One frame at the 60fps baseline. Time is measured in frames throughout so
