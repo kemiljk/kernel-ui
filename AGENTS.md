@@ -218,7 +218,8 @@ new component done, grep both `packages/react/src/index.ts` and
   `--kernel-focus-offset` (2px, the default),
   `--kernel-focus-offset-inset` (−2px, for rings that would be clipped or
   collide with a flush neighbour) or `--kernel-focus-offset-tight` (1px,
-  for a ring that traces a text field's own border). Never a literal.
+  for a ring that traces a text field's own border). `bun run test:css`
+  rejects a length literal there; `0` is no offset and stays allowed.
 - **Motion baseline** (tokens in `packages/styles/src/tokens.css`, craft
   bar from [transitions.dev](https://transitions.dev/) + Emil): enter with
   `--kernel-ease-overlay` / `--kernel-ease-out`, never `ease-in` on
@@ -270,16 +271,12 @@ new component done, grep both `packages/react/src/index.ts` and
     shorter than the entrance.
   - **Explicit `behavior: "smooth"`** in JS ignores the CSS preference, so
     check `prefersReducedMotion()` first.
-- **Only `display` may live in a `:popover-open` rule.** `:popover-open`
-  stops matching the moment a popover starts closing, but the panel is
-  still on screen for the whole exit — `display` survives that because
-  it's transitioned with `allow-discrete`, and *nothing else does*. Put
-  `flex-direction`, `gap`, `padding`, or any other layout property in
-  that rule and it reverts at the start of the exit, so the panel's
-  contents re-lay-out while animating away. The docs site's theme menu
-  had exactly this: two stacked sections collapsing into a gapless row
-  for the length of every close. Style the panel unconditionally; scope
-  only `display` to `:popover-open`.
+- **No layout in a `:popover-open` rule.** The selector stops matching
+  when the close starts, while the panel is still on screen. `display`
+  survives (`allow-discrete`); `flex-direction`, `gap`, `padding` and
+  the rest snap back and the panel re-lays-out mid-exit. Opacity, scale,
+  translate and `transition` may stay, because reverting to the
+  unconditional rule is the exit. `bun run test:popover` enforces it.
 
 ## Known gotchas (hit these once already; don't re-hit them)
 
@@ -332,13 +329,19 @@ new component done, grep both `packages/react/src/index.ts` and
   double-clicks a disclosure.
 - `bun run test:contrast` (`scripts/check-contrast.mjs`) — APCA and WCAG 2
   targets for the semantic colour tokens, every preset, light and dark.
+- `bun run test:popover` (`scripts/check-popover-open.mjs`) — fails when
+  a `:popover-open` rule sets a layout property. That selector stops
+  matching when the close starts, so the property snaps back while the
+  panel is still on screen. Move it to the unconditional rule.
 - `bun run test:css` (`scripts/check-css-conventions.mjs`) — fails on a
   physical direction (`left`, `margin-right`, a horizontal `translate`,
   `linear-gradient(to right …)`) with no `:dir(rtl)` + `[dir="rtl"]`
   counterpart, a black-alpha colour in a `:hover`/`:active` rule (use
   `--kernel-color-overlay-hover`), and a literal duration or easing in a
   `transition`/`animation` (use the `--kernel-duration-*`/`--kernel-ease-*`
-  tokens; `--kernel-ease-fade` is the linear crossfade). Allowlist a real
+  tokens; `--kernel-ease-fade` is the linear crossfade), and a length
+  literal in `outline-offset` (use `--kernel-focus-offset`, `-inset` or
+  `-tight`; `0` is no offset). Allowlist a real
   exception in or directly above the rule with
   `/* kernel-allow: <check> — reason */`.
 - `bun run test:size` (`scripts/check-size.mjs`, after a build) — gzip and
@@ -350,6 +353,10 @@ new component done, grep both `packages/react/src/index.ts` and
   registry entry's React export or custom element tag is missing from
   either package, or the two packages' component folders differ. CI runs
   it alongside `test:shape` and `test:svg`.
+- `bun run test:lockstep` (`scripts/check-lockstep.mjs`) — fails when a
+  shared engine copied into both packages (`sheetDrag`, `gesture`,
+  `toastSwipe`, and the rest of the list in that script) differs once
+  comments are stripped. A fix belongs in both files.
 - `bun run test:a11y` (`scripts/check-a11y.mjs`) — axe-core in a real
   browser against every component's live docs examples, light and dark;
   fails on serious or critical violations. Needs a docs build first

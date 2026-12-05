@@ -7,11 +7,6 @@
  * sizes and travel different distances, but a flick is the same flick on both,
  * and a user who learns how hard to throw one shouldn't have to relearn it for
  * the other.
- *
- * Kept in lockstep with `packages/elements/src/utils/gesture.ts`. The two
- * packages deliberately don't share code (`sheetDrag.ts`, `exitTransition.ts`
- * and `detailsTransition.ts` are duplicated the same way), so any fix here
- * belongs in both files or neither.
  */
 
 /**
