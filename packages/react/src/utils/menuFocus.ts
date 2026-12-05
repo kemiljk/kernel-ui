@@ -1,9 +1,6 @@
 /**
  * Focus and highlight for a `role="menu"` of `role="menuitem"`s, shared by
- * DropdownMenu (all three presentations) and ContextMenu. Framework-free on
- * purpose: `packages/react/src/utils/menuFocus.ts` and
- * `packages/elements/src/utils/menuFocus.ts` are the same file, so both
- * packages open, rove and highlight the same way. Change them together.
+ * DropdownMenu (all three presentations) and ContextMenu.
  *
  * The WAI-ARIA menu button pattern moves focus to the first item when the
  * menu opens from the keyboard (the last item for ArrowUp). A pointer open

@@ -2,8 +2,8 @@
  * The one shape Kernel's code surfaces read: pre-tokenised lines.
  *
  * `CodeBlock` and `FileDiff` accept these instead of highlighting anything
- * themselves, which is what keeps `@kernelui-lib/elements` dependency-free and
- * keeps this package from needing an async highlighter. Bring
+ * themselves, keeping both packages dependency-free and avoiding an async
+ * highlighter. Bring
  * Shiki, Prism, Highlight.js, a server-side highlighter, or nothing at all —
  * a plain `code` string renders as one unstyled token per line.
  *

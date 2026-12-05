@@ -16,8 +16,6 @@
  * if focus was lost — it's on `<body>`, or still inside the closing surface
  * — send it to that control. Focus the user has already moved somewhere
  * else on purpose is never taken back.
- *
- * Kept in lockstep with `packages/elements/src/utils/focusReturn.ts`.
  */
 
 const FOCUSABLE =
