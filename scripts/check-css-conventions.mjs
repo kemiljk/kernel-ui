@@ -38,6 +38,16 @@
  *                       are allowed too: that block's job is a plain
  *                       crossfade, and no easing token is meant for it.
  *
+ *   literal-offset      A length in `outline-offset` (`2px`, `-2px`, `1px`)
+ *                       instead of `--kernel-focus-offset`,
+ *                       `--kernel-focus-offset-inset` or
+ *                       `--kernel-focus-offset-tight`. A consumer who
+ *                       retunes the token otherwise leaves that one ring
+ *                       behind. `0` is no offset, the same way `0s` is no
+ *                       motion, and stays allowed. So does a value with no
+ *                       length of its own (`calc(var(--kernel-border-width)
+ *                       * -1)`), which tracks the border rather than a gap.
+ *
  * A genuine exception is allowlisted inline, naming the check and a reason:
  *
  *   /* kernel-allow: literal-motion — scroll-driven, so there is no time *\/
@@ -59,7 +69,7 @@ const SOURCES = [
   { dir: "packages/elements/src/components", suffix: ".css" },
 ];
 
-const CHECKS = ["physical-direction", "black-hover", "literal-motion"];
+const CHECKS = ["physical-direction", "black-hover", "literal-motion", "literal-offset"];
 const MARKER = /kernel-allow:\s*([a-z-]+(?:\s*,\s*[a-z-]+)*)\s*(?:—|–|-|:)\s*\S/g;
 
 // ---------------------------------------------------------------------------
@@ -277,6 +287,29 @@ function literalMotion(rule) {
 }
 
 // ---------------------------------------------------------------------------
+// literal-offset
+// ---------------------------------------------------------------------------
+
+const LENGTH = /(?<![\w.-])-?(?:\d+\.\d+|\d+|\.\d+)(?:px|em|rem|ch|ex)\b/g;
+
+function literalOffset(rule) {
+  const problems = [];
+  for (const { property, value, line } of rule.declarations) {
+    if (property !== "outline-offset") continue;
+    for (const match of value.matchAll(LENGTH)) {
+      if (Number.parseFloat(match[0]) === 0) continue;
+      problems.push({
+        line,
+        message:
+          `\`outline-offset\` uses literal ${match[0]}; use --kernel-focus-offset, ` +
+          `--kernel-focus-offset-inset or --kernel-focus-offset-tight`,
+      });
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------
 // black-hover
 // ---------------------------------------------------------------------------
 
@@ -462,6 +495,7 @@ for (const { dir, suffix } of SOURCES) {
           ["physical-direction", physicalDirection(rule, counterparts)],
           ["black-hover", blackHover(rule)],
           ["literal-motion", literalMotion(rule)],
+          ["literal-offset", literalOffset(rule)],
         ];
         for (const [check, problems] of results) {
           if (rule.allow.has(check)) continue;
