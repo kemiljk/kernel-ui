@@ -350,6 +350,10 @@ new component done, grep both `packages/react/src/index.ts` and
   registry entry's React export or custom element tag is missing from
   either package, or the two packages' component folders differ. CI runs
   it alongside `test:shape` and `test:svg`.
+- `bun run test:lockstep` (`scripts/check-lockstep.mjs`) — fails when a
+  shared engine copied into both packages (`sheetDrag`, `gesture`,
+  `toastSwipe`, and the rest of the list in that script) differs once
+  comments are stripped. A fix belongs in both files.
 - `bun run test:a11y` (`scripts/check-a11y.mjs`) — axe-core in a real
   browser against every component's live docs examples, light and dark;
   fails on serious or critical violations. Needs a docs build first

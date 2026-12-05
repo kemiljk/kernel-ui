@@ -6,8 +6,6 @@
  * Snaps are percentages of the viewport's block size (`dvh`), never pixels.
  * Keeping them proportional is what makes a viewport resize free: nothing has
  * to be recomputed, because `50dvh` still means the same thing afterwards.
- *
- * Kept in lockstep with `packages/elements/src/utils/snapPoints.ts`.
  */
 
 /** Sitting exactly on a snap leaves sub-pixel noise in the measured height, so

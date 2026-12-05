@@ -26,8 +26,6 @@
  * `position: relative` for exactly this), not `getBoundingClientRect()`. Offsets
  * ignore transforms and scrolling, so a cache taken mid-animation or before the
  * page scrolled is still correct.
- *
- * Kept in lockstep with `packages/react/src/utils/listMotion.ts`.
  */
 
 import { prefersReducedMotion } from "./exitTransition";
