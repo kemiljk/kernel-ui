@@ -56,6 +56,15 @@ kernel-context-menu {
   }
 }
 
+/* Same specificity as :popover-open, and later, so the exit wins while
+   the menu is still open. hidePopover() runs only after this finishes. */
+.kernel-ContextMenu-content[data-closing] {
+  opacity: 1;
+  scale: var(--kernel-scale-exit);
+  pointer-events: none;
+  transition: scale var(--kernel-duration-exit-fast) var(--kernel-ease-overlay);
+}
+
 /* A right-click focuses the menu itself (tabindex="-1") so no item is
    highlighted yet; the panel needs no ring of its own for that. */
 .kernel-ContextMenu-content:focus-visible {
