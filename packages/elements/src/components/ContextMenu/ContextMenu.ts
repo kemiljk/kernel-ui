@@ -137,9 +137,6 @@ export class KernelContextMenu extends KernelElement {
         const originX = rect.width ? clamp(((event.clientX - clampedLeft) / rect.width) * 100) : 50;
         const originY = rect.height ? clamp(((event.clientY - clampedTop) / rect.height) * 100) : 50;
         content.style.setProperty("--kernel-transform-origin", `${originX}% ${originY}%`);
-        // APG menu: opening moves focus to the first item, so arrow keys
-        // work straight away, the same as <kernel-dropdown-menu>.
-        content.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
       });
 
       const handlePointerDown = (pointerEvent: PointerEvent) => {
