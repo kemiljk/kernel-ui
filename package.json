@@ -59,7 +59,7 @@
     "@interfere/landmines": "0.4.0",
     "ajv": "^8.20.0",
     "outtrue": "0.7.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0"
