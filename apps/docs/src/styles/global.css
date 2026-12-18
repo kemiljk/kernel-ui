@@ -1586,6 +1586,7 @@ dialog.mobile-nav-panel[data-side="left"] {
 }
 
 .hero h1 {
+  font-stretch: 96%;
   font-size: clamp(2.5rem, 3.2vw + 1.5rem, 3.5rem);
   line-height: var(--kernel-line-height-display);
   letter-spacing: -0.02em;
