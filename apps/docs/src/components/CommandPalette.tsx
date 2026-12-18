@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { navigate } from "astro:transitions/client";
 import { Button, CommandPalette as KernelCommandPalette } from "@kernelui-lib/react";
 import type { CommandPaletteItem } from "@kernelui-lib/react";
-import { components } from "../data/components";
+import type { CatalogueItem } from "../data/components";
 import { MagnifyingGlassIcon } from "./icons";
 
 /** Dispatched by the mobile header search button so the same palette
@@ -43,7 +43,7 @@ function shortcutLabel() {
  * below 800px — a `<dialog>` inside a hidden ancestor cannot
  * `showModal()` into the top layer.
  */
-export default function CommandPalette() {
+export default function CommandPalette({ components }: { components: Pick<CatalogueItem, "name" | "slug" | "element">[] }) {
   const [open, setOpen] = useState(false);
   const [kbdLabel, setKbdLabel] = useState("⌘K");
   // The portal below can only render once there's a real `document`, but
@@ -68,9 +68,7 @@ export default function CommandPalette() {
           void navigate(page.href);
         },
       })),
-      ...components
-        .filter((component) => component.status === "available")
-        .map((component) => ({
+      ...components.map((component) => ({
           id: component.slug,
           label: component.name,
           description: component.element,
@@ -80,7 +78,7 @@ export default function CommandPalette() {
           },
         })),
     ],
-    [],
+    [components],
   );
 
   useEffect(() => {
