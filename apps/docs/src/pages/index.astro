@@ -10,10 +10,10 @@ import reactChangelog from "../../../../packages/react/CHANGELOG.md?raw";
 import OpenSourceCallout from "../components/OpenSourceCallout";
 import CodeBlock from "../components/CodeBlock.astro";
 import KernelMark from "../components/KernelMark.astro";
-import { components } from "../data/components";
+import { catalogue, components } from "../data/components";
 import { GITHUB_URL } from "../lib/site";
 
-const available = components.filter((c) => c.status === "available").length;
+const available = catalogue.length;
 const planned = components.length - available;
 
 /* The newest few entries of the published React package's changelog,
@@ -113,7 +113,7 @@ const CONTRIBUTING_URL = `${GITHUB_URL}/blob/main/CONTRIBUTING.md`;
       page through it, and open any component's docs. The middle column
       is the whole idea — each one names the native element it's built on.
     </p>
-    <ComponentIndex client:visible />
+    <ComponentIndex client:visible available={catalogue} />
   </section>
 
   <section class="principles" aria-labelledby="principles-heading">

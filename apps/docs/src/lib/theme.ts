@@ -142,15 +142,8 @@ export function getStoredAccent(): AccentName | null {
   return value && (ACCENTS as readonly string[]).includes(value) ? (value as AccentName) : null;
 }
 
-export function getStoredRadiusValue(): string | null {
+function getStoredRadiusValue(): string | null {
   return localStorage.getItem(STORAGE_KEYS.radius);
-}
-
-/** `null` means "no override" — Sharp/Soft deliberately clear this key
- * so `--kernel-radius-control` falls back to its natural
- * `--kernel-radius-md` cascade instead of staying pinned to pill. */
-export function getStoredRadiusControl(): string | null {
-  return localStorage.getItem(STORAGE_KEYS.radiusControl);
 }
 
 /** The radius option name (Sharp/Soft/Round) matching whatever value is

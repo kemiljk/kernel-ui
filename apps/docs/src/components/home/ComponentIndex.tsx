@@ -1,9 +1,7 @@
 import { Badge, DataTable, type DataTableColumn } from "@kernelui-lib/react";
-import { components, type RegistryEntry } from "../../data/components";
+import type { CatalogueItem } from "../../data/components";
 
-const available = components.filter((entry) => entry.status === "available");
-
-const columns: DataTableColumn<RegistryEntry>[] = [
+const columns: DataTableColumn<CatalogueItem>[] = [
   {
     key: "name",
     header: "Component",
@@ -32,7 +30,7 @@ const columns: DataTableColumn<RegistryEntry>[] = [
  * The "Built on" column is the pitch in data form — each component
  * names the native element doing the work.
  */
-export default function ComponentIndex() {
+export default function ComponentIndex({ available }: { available: CatalogueItem[] }) {
   return (
     <DataTable
       columns={columns}
