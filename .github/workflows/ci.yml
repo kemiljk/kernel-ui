@@ -6,9 +6,8 @@ on:
   pull_request:
     branches: [main]
 
-# Production deploys are handled by Vercel (see vercel.json). This workflow
-# only verifies code quality. Docs are built here on pull requests so merges
-# are validated without duplicating the production build Vercel runs on push.
+# Production runs on Cloudflare Workers. Vercel remains a fallback.
+# See apps/docs/cloudflare/README.md for release and rollback commands.
 
 permissions:
   contents: read
@@ -134,6 +133,12 @@ jobs:
       - name: Build docs
         if: github.event_name == 'pull_request'
         run: bun run docs:build
+
+      - name: Verify Cloudflare output and redirects
+        if: github.event_name == 'pull_request'
+        run: |
+          node apps/docs/cloudflare/prepare.mjs
+          node --test apps/docs/cloudflare/apex.test.mjs
 
       # Pull requests run the browser checks in Chromium only, so they finish
       # in a few minutes. The same checks run in Chromium, Firefox and WebKit
