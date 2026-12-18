@@ -257,6 +257,7 @@ def font_face(face: dict, part: str, data: bytes, codepoints: set[int]) -> str:
   font-family: "{face['family']}";
   font-style: {face['style']};
   font-weight: {low} {high};
+  font-stretch: 85% 115%;
   font-display: swap;
   {src}
   unicode-range: {unicode_range(codepoints)};
