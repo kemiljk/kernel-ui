@@ -1,5 +1,12 @@
 # @kernelui-lib/react
 
+## 1.8.3
+
+### Patch Changes
+
+- 2eb857e: `<kernel-context-menu>` opens from a pointer onto the menu itself, so no item is highlighted until the pointer or an arrow key arrives. The context-menu key still opens on the first item. The menu's exit scale now runs from `[data-closing]`, which the React menu already had. No behaviour change in the React component.
+- 539b49e: No behaviour change. Comments that asked readers to keep the duplicated engines (`sheetDrag`, `gesture`, `focusReturn`, and the rest) "in lockstep" are gone; `scripts/check-lockstep.mjs` compares the copies instead.
+
 ## 1.8.2
 
 ### Patch Changes
