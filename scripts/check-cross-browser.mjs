@@ -61,7 +61,10 @@ async function hydrate(page) {
   await page.evaluate(async () => {
     const deadline = Date.now() + 15000;
     for (const island of document.querySelectorAll("astro-island[ssr]")) {
-      (island.firstElementChild ?? island).scrollIntoView({ block: "center" });
+      // Astro observes the island's children. React can emit an invisible
+      // image preload before the rendered example, so find a real box.
+      const target = Array.from(island.children).find((child) => child.getClientRects().length);
+      target?.scrollIntoView({ block: "center" });
       while (island.hasAttribute("ssr") && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
     }
     window.scrollTo(0, 0);
