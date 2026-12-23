@@ -292,10 +292,11 @@ async function waitForHydration(page, slug, timeout = 15_000) {
       const islands = Array.from(document.querySelectorAll("astro-island[ssr]")).filter((island) =>
         regions.some((region) => region.contains(island) || island.contains(region)),
       );
-      // An island is display: contents, so it has no box to scroll to;
-      // client:visible observes its children, so bring the first into view.
+      // Astro observes the island's children. React can emit an invisible
+      // image preload before the rendered example, so find a real box.
       const next = islands[0];
-      if (next) (next.firstElementChild ?? next).scrollIntoView({ block: "center" });
+      const target = next && Array.from(next.children).find((child) => child.getClientRects().length);
+      target?.scrollIntoView({ block: "center" });
       return islands.map((island) => island.getAttribute("component-url"));
     });
   let pending = await pendingIslands();

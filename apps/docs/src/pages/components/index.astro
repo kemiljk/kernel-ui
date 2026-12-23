@@ -46,7 +46,7 @@ const byCategory = CATEGORIES.map((category) => ({
             <ul role="list">
               {items.map(({ name, slug, summary, element, elementTag, reactExports }) => (
                 <li data-aliases={[slug, elementTag, ...reactExports].join(" ")}>
-                  <a data-astro-reload href={`/components/${slug}/`}>
+                  <a data-astro-reload data-astro-prefetch="false" href={`/components/${slug}/`}>
                     <span class="name">{name}</span>
                     <span class="summary">{summary}</span>
                     <code>{element.split(/(<[a-z0-9-]+)/g).map((part, i) => i % 2 ? <b>{part}</b> : part)}</code>
