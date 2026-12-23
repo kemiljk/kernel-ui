@@ -38,12 +38,18 @@ export default function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
     function sync() {
-      setDark(getStoredColorScheme() === "dark");
+      const stored = getStoredColorScheme();
+      setDark(stored ? stored === "dark" : scheme.matches);
     }
     sync();
     window.addEventListener(THEME_CHANGE_EVENT, sync);
-    return () => window.removeEventListener(THEME_CHANGE_EVENT, sync);
+    scheme.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener(THEME_CHANGE_EVENT, sync);
+      scheme.removeEventListener("change", sync);
+    };
   }, []);
 
   return (

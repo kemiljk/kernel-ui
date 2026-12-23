@@ -577,6 +577,28 @@ def("schema-renderer: renders the sample form with labelled fields", async (page
   assert(unlabelled === 0, `${unlabelled} unlabelled field(s)`);
 });
 
+def("homepage: the dial, native input, sample, and mobile readout stay in sync", async (page) => {
+  await open(page, "/");
+  const dial = page.getByRole("slider", { name: "Petal width dial" });
+  const slider = page.locator('[data-slug="slider"] input[type="range"]');
+  await dial.press("Home");
+  assert((await slider.inputValue()) === "20", "dial did not set the range minimum");
+  await page.getByRole("button", { name: "Unstyled", exact: true }).click();
+  await slider.press("ArrowRight");
+  assert((await dial.getAttribute("aria-valuenow")) === "21", "unstyled slider lost its value");
+  assert((await page.locator(".sample").textContent()).includes('value="21"'), "stale HTML sample");
+
+  await page.setViewportSize({ width: 390, height: 680 });
+  await page.evaluate(() => window.scrollTo(0, 380));
+  await page.getByRole("button", { name: "Back to accent colours" }).click();
+  await page.waitForFunction(() => window.scrollY === 0);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("range");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "React", exact: true }).click();
+  assert((await page.locator(".sample").textContent()).includes("defaultValue={21}"), "search reset the example");
+});
+
 def("select: base-select where supported, native fallback otherwise; keyboard changes value", async (page) => {
   await open(page, "/components/select/");
   const select = page.locator(".docs-example select").first();

@@ -1,7 +1,7 @@
 /**
  * The single place that reads or writes the site's theme. Anything
  * that lets a visitor change accent, radius, or colour scheme —
- * the homepage's ThemeBuilder, the header's ThemeMenu, the
+ * the homepage’s Explorer, the header's ThemeMenu, the
  * sun/moon ThemeToggle — calls through here instead of touching
  * `<html>` directly, so a change made in any one of them is visible in
  * all the others immediately and survives navigation.
@@ -62,7 +62,7 @@ const STORAGE_KEYS = {
 } as const;
 
 /**
- * ThemeBuilder, ThemeMenu, and ThemeToggle are three separate Astro
+ * Explorer, ThemeMenu, and ThemeToggle are three separate Astro
  * islands (three separate React roots) that can independently change
  * the theme — they can't share React state directly, and
  * `window.addEventListener("storage", ...)` only fires in *other*
@@ -72,6 +72,29 @@ const STORAGE_KEYS = {
  * sync with changes made anywhere else on the same page.
  */
 export const THEME_CHANGE_EVENT = "kernel:theme-change";
+
+// Storage can be disabled even when the page and its controls work.
+// A denied write must not interrupt the remaining radius properties.
+const session = new Map<string, string | null>();
+
+function storePreference(key: string, value: string | null = null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    session.delete(key);
+  } catch {
+    session.set(key, value);
+  }
+}
+
+function readPreference(key: string) {
+  if (session.has(key)) return session.get(key) ?? null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 
 function announce() {
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
@@ -96,7 +119,7 @@ function withoutTransitions(change: () => void) {
 
 export function applyAccent(name: AccentName) {
   withoutTransitions(() => document.documentElement.setAttribute("data-kernel-accent", name));
-  localStorage.setItem(STORAGE_KEYS.accent, name);
+  storePreference(STORAGE_KEYS.accent, name);
   announce();
 }
 
@@ -107,43 +130,43 @@ export function applyRadius(radius: RadiusOption) {
 
 function applyRadiusProperties(radius: RadiusOption) {
   document.documentElement.style.setProperty("--kernel-radius-base", radius.value);
-  localStorage.setItem(STORAGE_KEYS.radius, radius.value);
+  storePreference(STORAGE_KEYS.radius, radius.value);
   if (radius.control) {
     document.documentElement.style.setProperty("--kernel-radius-control", radius.control);
-    localStorage.setItem(STORAGE_KEYS.radiusControl, radius.control);
+    storePreference(STORAGE_KEYS.radiusControl, radius.control);
   } else {
     document.documentElement.style.removeProperty("--kernel-radius-control");
-    localStorage.removeItem(STORAGE_KEYS.radiusControl);
+    storePreference(STORAGE_KEYS.radiusControl);
   }
   if (radius.container) {
     document.documentElement.style.setProperty("--kernel-radius-container", radius.container);
-    localStorage.setItem(STORAGE_KEYS.radiusContainer, radius.container);
+    storePreference(STORAGE_KEYS.radiusContainer, radius.container);
   } else {
     document.documentElement.style.removeProperty("--kernel-radius-container");
-    localStorage.removeItem(STORAGE_KEYS.radiusContainer);
+    storePreference(STORAGE_KEYS.radiusContainer);
   }
   if (radius.sheet) {
     document.documentElement.style.setProperty("--kernel-radius-sheet", radius.sheet);
-    localStorage.setItem(STORAGE_KEYS.radiusSheet, radius.sheet);
+    storePreference(STORAGE_KEYS.radiusSheet, radius.sheet);
   } else {
     document.documentElement.style.removeProperty("--kernel-radius-sheet");
-    localStorage.removeItem(STORAGE_KEYS.radiusSheet);
+    storePreference(STORAGE_KEYS.radiusSheet);
   }
 }
 
 export function applyColorScheme(scheme: ColorScheme) {
   withoutTransitions(() => document.documentElement.setAttribute("data-theme", scheme));
-  localStorage.setItem(STORAGE_KEYS.scheme, scheme);
+  storePreference(STORAGE_KEYS.scheme, scheme);
   announce();
 }
 
 export function getStoredAccent(): AccentName | null {
-  const value = localStorage.getItem(STORAGE_KEYS.accent);
+  const value = readPreference(STORAGE_KEYS.accent);
   return value && (ACCENTS as readonly string[]).includes(value) ? (value as AccentName) : null;
 }
 
 function getStoredRadiusValue(): string | null {
-  return localStorage.getItem(STORAGE_KEYS.radius);
+  return readPreference(STORAGE_KEYS.radius);
 }
 
 /** The radius option name (Sharp/Soft/Round) matching whatever value is
@@ -155,6 +178,6 @@ export function getStoredRadiusName(): string | null {
 }
 
 export function getStoredColorScheme(): ColorScheme | null {
-  const value = localStorage.getItem(STORAGE_KEYS.scheme);
+  const value = readPreference(STORAGE_KEYS.scheme);
   return value === "light" || value === "dark" ? value : null;
 }

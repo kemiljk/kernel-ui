@@ -1,8 +1,7 @@
 ---
 // Just the flower/petal mark from SiteHeader.astro's logo — not the
 // "Kernel" wordmark beside it there — re-viewBox'd tightly around it so
-// it can be reused standalone (currently: the homepage hero's low-opacity
-// background watermark).
+// it can be reused standalone in the homepage header.
 interface Props {
   class?: string;
 }
@@ -11,6 +10,8 @@ const { class: className } = Astro.props;
 ---
 
 <svg
+  width="24"
+  height="26"
   aria-hidden="true"
   viewBox="0 0 24 26"
   fill="none"

@@ -156,28 +156,6 @@ const pageTitle =
       kernelApplyStoredTheme();
       document.addEventListener("astro:after-swap", kernelApplyStoredTheme);
 
-      // The homepage hero's entrance (global.css `.hero`) uses
-      // @starting-style, which only fires on a genuine first paint — it
-      // never replays on a ClientRouter soft-navigation swap, so
-      // navigating home → elsewhere → back to home left the hero just
-      // sitting at its resting state with no animation. `astro:after-swap`
-      // fires synchronously right as the new page's DOM lands, before
-      // it's painted, so setting the same "entering" state here and
-      // clearing it a frame later replays the identical transition.
-      function kernelReplayHeroEntrance() {
-        var hero = document.querySelector(".hero");
-        if (!hero) return;
-        hero.setAttribute("data-enter", "");
-        // Force a layout flush between the two writes below — without
-        // this, both attribute changes can coalesce into a single
-        // style recalculation and the browser never actually commits
-        // the "entering" frame the transition needs to animate from.
-        void hero.offsetWidth;
-        requestAnimationFrame(function () {
-          hero.removeAttribute("data-enter");
-        });
-      }
-      document.addEventListener("astro:after-swap", kernelReplayHeroEntrance);
     </script>
     <meta
       name="viewport"
@@ -331,33 +309,35 @@ const pageTitle =
   </head>
   <body data-with-sidebar={withSidebar ? "true" : "false"}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
-    <div class="docs-shell" data-with-sidebar={withSidebar ? "true" : "false"}>
-      {
-        withSidebar && (
-          <div class="docs-sidebar-slot" transition:persist="docs-sidebar">
-            <slot name="sidebar" />
-          </div>
-        )
-      }
-      <main class="docs-main" id="main">
+    <slot name="landing">
+      <SiteHeader />
+      <div class="docs-shell" data-with-sidebar={withSidebar ? "true" : "false"}>
         {
           withSidebar && (
-            <MobileNav client:media="(max-width: 899px)">
-              <DocsSidebarNav />
-            </MobileNav>
+            <div class="docs-sidebar-slot" transition:persist="docs-sidebar">
+              <slot name="sidebar" />
+            </div>
           )
         }
-        <slot />
-      </main>
-      {
-        withSidebar && (
-          <div class="docs-toc-slot">
-            <TableOfContents />
-          </div>
-        )
-      }
-    </div>
-    <SiteFooter />
+        <main class="docs-main" id="main">
+          {
+            withSidebar && (
+              <MobileNav client:media="(max-width: 899px)">
+                <DocsSidebarNav />
+              </MobileNav>
+            )
+          }
+          <slot />
+        </main>
+        {
+          withSidebar && (
+            <div class="docs-toc-slot">
+              <TableOfContents />
+            </div>
+          )
+        }
+      </div>
+      <SiteFooter />
+    </slot>
   </body>
 </html>
