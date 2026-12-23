@@ -108,9 +108,10 @@ async function waitForHydration() {
     const deadline = Date.now() + 15000;
     for (const island of islands) {
       if (!island.hasAttribute("ssr")) continue;
-      // An island is display: contents, so it has no box to scroll to;
-      // client:visible observes its children, so bring the first into view.
-      (island.firstElementChild ?? island).scrollIntoView({ block: "center" });
+      // Astro observes the island's children. React can emit an invisible
+      // image preload before the rendered example, so find a real box.
+      const target = Array.from(island.children).find((child) => child.getClientRects().length);
+      target?.scrollIntoView({ block: "center" });
       while (island.hasAttribute("ssr") && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
     }
     window.scrollTo(0, 0);
@@ -152,7 +153,10 @@ for (engine of engines) {
     record("(browser)", `launch ${engine}`, { issues: [{ rule: "browser/launch", severity: "error", message: `${engine} didn't launch (${reason}). Install it with \`bunx playwright install ${engine}\`.` }], passes: [], skipped: [] });
     continue;
   }
-  page = await browser.newPage();
+  // 1280×900 matches screenshot-suite and check-cross-browser. Playwright's
+  // default 1280×720 clips the Context Menu trigger after the explorer
+  // restyle; the click then scrolls, and Context Menu closes on scroll.
+  page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   for (const slug of targets) await checkSlug(slug);
   await browser.close();
 }
@@ -209,6 +213,10 @@ async function checkSlug(slug) {
   if (slug === "context-menu") {
     await load(slug);
     const area = page.locator(".docs-example").first().locator("div").first();
+    // Bring the trigger fully on screen before the click. Playwright's
+    // actionability scroll would otherwise fire after the menu opens, and
+    // Context Menu treats that scroll as a dismiss.
+    await area.scrollIntoViewIfNeeded();
     await area.click({ button: "right" });
     await page.waitForTimeout(300);
     // A pointer open focuses the menu container itself, with no item
