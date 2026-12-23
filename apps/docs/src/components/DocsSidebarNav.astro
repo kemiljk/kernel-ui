@@ -1,5 +1,4 @@
 ---
-import { Nav, NavLink } from "@kernelui-lib/react";
 import { components, CATEGORIES } from "../data/components";
 
 const path = Astro.url.pathname;
@@ -30,67 +29,60 @@ const groups = CATEGORIES.map((category) => ({
 })).filter((group) => group.items.length > 0);
 ---
 
-<!--
-  The actual nav content shared between the desktop sidebar (DocsSidebar.astro,
-  wrapped in a <Sidebar> landmark) and the mobile drawer (MobileNav.tsx, which
-  renders this unwrapped as static children inside its own <dialog>). One
-  markup source, one data source, so the two surfaces can't drift the way a
-  separate flat-list mobile nav did before this existed — see the comment on
-  MobileNav.tsx for that history.
+<div class="docs-nav">
+  <a class="all-components" href="/components/" aria-current={path === "/components/" ? "page" : undefined}>
+    All components <span>{available.length}</span>
+  </a>
+  <p class="docs-sidebar-eyebrow">Guides</p>
+  <nav aria-label="Guides">
+    {
+      guides.map((guide) => (
+        <a href={guide.href} aria-current={path === guide.href ? "page" : undefined}>
+          {guide.label}
+        </a>
+      ))
+    }
+  </nav>
 
-  Deliberately not wrapped in its own flex/gap container: every element below
-  (.docs-sidebar-eyebrow, .docs-sidebar-divider) already carries its own
-  margin in global.css, so plain block stacking reproduces <Sidebar>'s layout
-  without depending on being its direct child.
--->
-<p class="docs-sidebar-eyebrow">Guides</p>
-<Nav aria-label="Guides">
+  <hr class="docs-sidebar-divider" />
+
   {
-    guides.map((guide) => (
-      <NavLink href={guide.href} aria-current={path === guide.href ? "page" : undefined}>
-        {guide.label}
-      </NavLink>
+    groups.map((group) => (
+      <details class="docs-sidebar-group" data-category={group.category} open>
+        <summary class="docs-sidebar-eyebrow">
+          {group.category}
+          <svg
+            class="docs-sidebar-group-chevron"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M4 6L8 10L12 6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </summary>
+        <div class="docs-sidebar-rail">
+          <nav aria-label={group.category}>
+            {group.items.map((component) => {
+              const href = `/components/${component.slug}/`;
+              return (
+                <a href={href} aria-current={path === href ? "page" : undefined}>
+                  {component.name}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      </details>
     ))
   }
-</Nav>
 
-<hr class="docs-sidebar-divider" />
-
-{
-  groups.map((group) => (
-    <details class="docs-sidebar-group" data-category={group.category} open>
-      <summary class="docs-sidebar-eyebrow">
-        {group.category}
-        <svg
-          class="docs-sidebar-group-chevron"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M4 6L8 10L12 6"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </summary>
-      <div class="docs-sidebar-rail">
-        <Nav aria-label={group.category}>
-          {group.items.map((component) => {
-            const href = `/components/${component.slug}/`;
-            return (
-              <NavLink href={href} aria-current={path === href ? "page" : undefined}>
-                {component.name}
-              </NavLink>
-            );
-          })}
-        </Nav>
-      </div>
-    </details>
-  ))
-}
+</div>
 
 <script is:inline>
   // Synchronous, right after this component's own markup — same reasoning

@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { navigate } from "astro:transitions/client";
-import { Button, CommandPalette as KernelCommandPalette } from "@kernelui-lib/react";
+import { CommandPalette as KernelCommandPalette } from "@kernelui-lib/react";
 import type { CommandPaletteItem } from "@kernelui-lib/react";
 import type { CatalogueItem } from "../data/components";
 import { MagnifyingGlassIcon } from "./icons";
-
-/** Dispatched by the mobile header search button so the same palette
- * instance the desktop trigger owns can open without a shared popover id. */
-export const OPEN_COMMAND_PALETTE_EVENT = "kernel:open-command-palette";
 
 const pages = [
   { name: "Home", href: "/", summary: "The kernel of the web, componentised." },
@@ -33,16 +29,6 @@ function shortcutLabel() {
   return /Mac|iPhone|iPad|iPod/.test(ua) ? "⌘K" : "Ctrl+K";
 }
 
-/**
- * Sitewide search — wraps the shipped `@kernelui-lib/react` CommandPalette
- * (a real `<dialog>` with filter + listbox) rather than reimplementing the
- * same pattern with a hand-rolled `popover`. The trigger and ⌘K shortcut
- * stay site chrome; everything inside the panel is Kernel. The dialog
- * is portaled to `document.body` so it can open from the mobile header
- * menu even though the desktop trigger wrapper is `display: none`
- * below 800px — a `<dialog>` inside a hidden ancestor cannot
- * `showModal()` into the top layer.
- */
 export default function CommandPalette({ components }: { components: Pick<CatalogueItem, "name" | "slug" | "element">[] }) {
   const [open, setOpen] = useState(false);
   const [kbdLabel, setKbdLabel] = useState("⌘K");
@@ -93,30 +79,23 @@ export default function CommandPalette({ components }: { components: Pick<Catalo
         setOpen((current) => !current);
       }
     }
-    function handleOpenRequest() {
-      setOpen(true);
-    }
     window.addEventListener("keydown", handleShortcut);
-    window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenRequest);
-    return () => {
-      window.removeEventListener("keydown", handleShortcut);
-      window.removeEventListener(OPEN_COMMAND_PALETTE_EVENT, handleOpenRequest);
-    };
+    return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
   return (
     <>
-      <Button
+      <button
         type="button"
-        variant="secondary"
-        size="sm"
         className="command-palette-trigger"
-        iconStart={<MagnifyingGlassIcon />}
+        aria-keyshortcuts="Meta+k Control+k"
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        Search
-        <kbd className="command-palette-kbd">{kbdLabel}</kbd>
-      </Button>
+        <MagnifyingGlassIcon width="20" height="20" />
+        <span>Search</span>
+        <kbd>{kbdLabel}</kbd>
+      </button>
       {mounted
         ? createPortal(
             // The wrapper is only a hook for the docs' glass styles
@@ -126,8 +105,8 @@ export default function CommandPalette({ components }: { components: Pick<Catalo
                 open={open}
                 onOpenChange={setOpen}
                 items={items}
-                placeholder="Search components…"
-                emptyMessage="No components match."
+                placeholder="Search components and guides…"
+                emptyMessage="No matches."
                 blur
               />
             </div>,

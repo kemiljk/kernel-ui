@@ -1,0 +1,49 @@
+---
+interface Props {
+  markdownUrl: string;
+  component?: { category: string; element: string };
+}
+const { component, markdownUrl } = Astro.props;
+const categoryUrl = component && "/components/#catalog-" + component.category.toLowerCase().replace(/\s+/g, "-");
+---
+
+<div class="docs-context">
+  {component ? (
+    <div>
+      <a href={categoryUrl}>{component.category}</a>
+      <code>{component.element}</code>
+    </div>
+  ) : <span>Guides</span>}
+  <div class="docs-markdown">
+    <a href={markdownUrl} data-astro-reload>Markdown ↗</a>
+    <button type="button" aria-label="Copy Markdown URL for an agent" title="Copy Markdown URL for an agent">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="7" y="7" width="10" height="11" rx="2" />
+        <path d="M5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1" />
+      </svg>
+    </button>
+    <span role="status"></span>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const group = document.querySelector(".docs-markdown");
+    const link = group?.querySelector("a");
+    const button = group?.querySelector("button");
+    const status = group?.querySelector('[role="status"]');
+    if (!link || !button || !status) return;
+
+    let reset: number;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = "Link copied";
+      } catch {
+        status.textContent = "Copy the Markdown link manually";
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => { status.textContent = ""; }, 2400);
+    };
+  });
+</script>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
-import { Button } from "@kernelui-lib/react";
+import ThemeToggle from "./ThemeToggle";
 import {
   ACCENTS,
   RADII,
@@ -11,13 +10,6 @@ import {
   getStoredRadiusName,
 } from "../lib/theme";
 
-/**
- * The accent + radius controls, shared by ThemeMenu's header popover and
- * MobileHeaderNav's panel — one implementation instead of two copies to
- * keep in sync. Both read/write through src/lib/theme.ts (as does the
- * homepage's ThemeBuilder), so a change made in any one is reflected in
- * the others immediately via THEME_CHANGE_EVENT.
- */
 export default function ThemeControls() {
   const [accent, setAccent] = useState<(typeof ACCENTS)[number]>("amber");
   const [activeRadius, setActiveRadius] = useState<string | null>(null);
@@ -38,52 +30,35 @@ export default function ThemeControls() {
 
   return (
     <>
+      <div className="theme-line">Dark mode <ThemeToggle /></div>
       <div>
-        <p className="playground-label">Accent theme</p>
-        <div className="playground-row">
+        <div className="theme-line">Accent <span>{accent}</span></div>
+        <div className="theme-colours" role="group" aria-label="Accent">
           {ACCENTS.map((name) => (
-            <Button
+            <button
+              type="button"
               key={name}
-              size="sm"
-              variant={accent === name ? "primary" : "secondary"}
+              data-kernel-accent={name}
+              aria-label={name}
+              title={name}
               aria-pressed={accent === name}
-              onClick={() => {
-                setAccent(name);
-                applyAccent(name);
-              }}
-            >
-              {name[0]?.toUpperCase()}
-              {name.slice(1)}
-            </Button>
+              onClick={() => applyAccent(name)}
+            />
           ))}
         </div>
       </div>
-      <div>
-        <p className="playground-label">Base radius</p>
-        <div className="playground-row">
-          {RADII.map((radius) => (
-            <Button
-              key={radius.name}
-              size="sm"
-              variant={activeRadius === radius.name ? "primary" : "secondary"}
-              aria-pressed={activeRadius === radius.name}
-              // Each swatch shows its OWN preset radius, not the
-              // currently-applied one — otherwise all three collapse
-              // to whatever's active and there's nothing left to
-              // compare. Falls back to the preset's base value when it
-              // has no `control` override (Sharp/Soft), matching
-              // exactly what selecting it will actually do to every
-              // button/input/toggle on the site.
-              style={{ "--kernel-radius-control": radius.control ?? radius.value } as CSSProperties}
-              onClick={() => {
-                setActiveRadius(radius.name);
-                applyRadius(radius);
-              }}
-            >
-              {radius.name}
-            </Button>
-          ))}
-        </div>
+      <div className="theme-shapes" role="group" aria-label="Corner shape">
+        {RADII.map((radius) => (
+          <button
+            type="button"
+            key={radius.name}
+            aria-pressed={activeRadius === radius.name}
+            style={{ borderRadius: radius.control ?? radius.value }}
+            onClick={() => applyRadius(radius)}
+          >
+            {radius.name}
+          </button>
+        ))}
       </div>
     </>
   );

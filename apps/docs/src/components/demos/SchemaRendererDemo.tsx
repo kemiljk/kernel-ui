@@ -56,7 +56,7 @@ export default function SchemaRendererDemo() {
         alignItems: "start",
       }}
     >
-      <div style={{ display: "grid", gap: "var(--kernel-space-3)", minInlineSize: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--kernel-space-3)", minInlineSize: 0 }}>
         <Select
           label="Sample"
           value={sample}
@@ -92,10 +92,10 @@ export default function SchemaRendererDemo() {
           </Button>
         </div>
       </div>
-      <div style={{ display: "grid", gap: "var(--kernel-space-3)", minInlineSize: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--kernel-space-3)", minInlineSize: 0 }}>
         <div
           style={{
-            padding: "var(--kernel-padding-container-curve)",
+            padding: "min(4%, var(--kernel-padding-container-curve))",
             border: "1px solid var(--kernel-color-border)",
             borderRadius: "var(--kernel-radius-container)",
             background: "var(--kernel-color-canvas)",

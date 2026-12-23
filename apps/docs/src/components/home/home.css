@@ -1,12 +1,4 @@
-/* Only the landing page uses the two-column shell. */
 body:has(.kernel-home) {
-  --paper: light-dark(#f8f8f4, #191a18);
-  --ink: light-dark(#212220, #f8f8f4);
-  --sub: light-dark(#62635d, #bfbfb8);
-  --line: light-dark(#dadbd4, #40413d);
-  --selection: light-dark(#e6e6df, #363733);
-  background: var(--paper);
-  color: var(--ink);
   overflow-x: clip;
 }
 .kernel-home {
@@ -260,31 +252,6 @@ body:has(.kernel-home) {
   }
   .art:has(.track:hover, .dial:focus-visible) .reading {
     color: var(--kernel-accent-11);
-  }
-  .flower {
-    display: block;
-    width: 84%;
-    aspect-ratio: 1;
-    position: relative;
-    transform: rotate(var(--angle, 0deg));
-  }
-  .flower > * {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    top: 50%;
-    left: 50%;
-    width: 36%;
-    height: calc(15% * var(--weight, 1));
-    transform: translateY(-50%) rotate(var(--a)) translateX(36%);
-    transform-origin: 0 50%;
-    background: var(--kernel-accent-9);
-    border-radius: 50%;
-  }
-  .flower > :last-child {
-    width: 14%;
-    height: 14%;
-    transform: translate(-50%, -50%);
   }
   .petal:before {
     content: "";

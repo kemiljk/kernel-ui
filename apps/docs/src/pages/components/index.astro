@@ -4,10 +4,9 @@ import DocsSidebar from "../../components/DocsSidebar.astro";
 import { components, CATEGORIES } from "../../data/components";
 
 const available = components.filter((c) => c.status === "available");
-const planned = components.length - available.length;
-
 const byCategory = CATEGORIES.map((category) => ({
   category,
+  id: "catalog-" + category.toLowerCase().replace(/\s+/g, "-"),
   items: available.filter((c) => c.category === category),
 })).filter((group) => group.items.length > 0);
 ---
@@ -21,34 +20,260 @@ const byCategory = CATEGORIES.map((category) => ({
   <div class="docs-prose">
     <h1>Components</h1>
     <p>
-      {available.length} components are built today — every one on real semantic
-      HTML or a WAI-ARIA pattern, not a <code>&lt;div&gt;</code> standing in
-      for one.
-      {planned > 0 ? ` ${planned} more are planned.` : " The full set is live."}
-    </p>
-    <p>
-      New here? Start with <a href="/installation/">installation</a> to get
-      a package running, then <a href="/theming/">theming</a> for the token
-      reference behind every colour and radius on this site.
+      Explore the HTML behind each component, try a live example, or copy the code for
+      React and Web Components.
     </p>
 
-    {
-      byCategory.map(({ category, items }) => (
-        <section class="components-catalog-group" aria-labelledby={`catalog-${category.toLowerCase().replace(/\s+/g, "-")}`}>
-          <h2 id={`catalog-${category.toLowerCase().replace(/\s+/g, "-")}`}>{category}</h2>
-          <ul class="components-catalog">
-            {items.map((component) => (
-              <li>
-                <a href={`/components/${component.slug}/`} class="components-catalog-card">
-                  <span class="components-catalog-name">{component.name}</span>
-                  <span class="components-catalog-summary">{component.summary}</span>
-                  <span class="components-catalog-element">{component.element}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+    <div class="catalogue">
+      <search hidden aria-label="Filter components">
+        <label>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" /><path d="m16 16 6 6" />
+          </svg>
+          <input type="search" aria-label="Find by name or HTML" placeholder="Find by name or HTML" aria-controls="catalogue-results" />
+        </label>
+        <output aria-live="polite">{available.length} components</output>
+        <select aria-label="Category" aria-controls="catalogue-results">
+          <option value="">All categories</option>
+          {byCategory.map(({ category }) => <option>{category}</option>)}
+        </select>
+      </search>
+
+      <div id="catalogue-results">
+        {byCategory.map(({ category, id, items }) => (
+          <section aria-labelledby={id} data-category={category}>
+            <h2 id={id}>{category}</h2>
+            <ul role="list">
+              {items.map(({ name, slug, summary, element, elementTag, reactExports }) => (
+                <li data-aliases={[slug, elementTag, ...reactExports].join(" ")}>
+                  <a data-astro-reload href={`/components/${slug}/`}>
+                    <span class="name">{name}</span>
+                    <span class="summary">{summary}</span>
+                    <code>{element.split(/(<[a-z0-9-]+)/g).map((part, i) => i % 2 ? <b>{part}</b> : part)}</code>
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M2 10h15m-6-6 6 6-6 6" />
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <p hidden>No matches. <button type="button">Clear filters</button></p>
+    </div>
+
+    <p>
+      New to Kernel? <a href="/installation/">Install the library</a> or
+      <a href="/theming/">customise your theme</a>.
+    </p>
   </div>
 </BaseLayout>
+
+<script>
+  // The complete index and category anchors also work before enhancement.
+  document.addEventListener("astro:page-load", () => {
+    const catalogue = document.querySelector<HTMLElement>(".catalogue");
+    if (!catalogue) return;
+    const search = catalogue.querySelector("search")!;
+    const input = search.querySelector("input")!;
+    const select = search.querySelector("select")!;
+    const count = search.querySelector("output")!;
+    const empty = catalogue.querySelector("p")!;
+    const groups = Array.from(catalogue.querySelectorAll("section"), (section) => ({
+      section,
+      rows: Array.from(section.querySelectorAll("li"), (row) => ({
+        row,
+        terms: [row.dataset.aliases, section.dataset.category, row.textContent].join(" ").toLowerCase(),
+      })),
+    }));
+
+    function filter() {
+      const words = input.value.trim().toLowerCase().split(/\s+/);
+      let total = 0;
+      for (const { section, rows } of groups) {
+        const included = !select.value || section.dataset.category === select.value;
+        let matches = 0;
+        for (const { row, terms } of rows) {
+          row.hidden = !included || !words.every((word) => terms.includes(word));
+          if (!row.hidden) matches++;
+        }
+        section.hidden = !matches;
+        total += matches;
+      }
+      count.value = `${total} ${total === 1 ? "component" : "components"}`;
+      empty.hidden = total > 0;
+    }
+
+    // Let the browser own the trip to a live demo and back. Keep filters
+    // with the history entry, even if the browser evicts the page.
+    const saved = history.state?.catalogue;
+    if (saved) {
+      input.value = saved.query;
+      select.value = saved.category;
+    }
+    function update() {
+      filter();
+      const catalogue = { query: input.value, category: select.value };
+      history.replaceState({ ...history.state, catalogue }, "");
+    }
+    input.oninput = select.onchange = update;
+    input.onkeydown = (event) => {
+      if (event.isComposing || (event.key !== "ArrowDown" && event.key !== "Enter")) return;
+      const first = catalogue.querySelector<HTMLAnchorElement>("li:not([hidden]) a");
+      if (!first) return;
+      event.preventDefault();
+      if (event.key === "Enter") first.click();
+      else first.focus();
+    };
+    empty.querySelector("button")!.onclick = () => {
+      input.value = select.value = "";
+      update();
+      input.focus();
+    };
+    filter();
+    search.hidden = false;
+  });
+</script>
+
+<style>
+  .catalogue {
+    container-type: inline-size;
+    margin-block: var(--kernel-space-8);
+  }
+
+  search:not([hidden]), label {
+    display: flex;
+    align-items: center;
+    gap: var(--kernel-space-3);
+  }
+
+  search {
+    padding-block: var(--kernel-space-3);
+    border-block: 1px solid var(--line);
+  }
+
+  label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  input, select, button {
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: none;
+    padding: 0;
+    min-block-size: 44px;
+  }
+
+  input {
+    min-width: 0;
+    width: 100%;
+    font-size: clamp(1.0625rem, 3cqi, 1.375rem);
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+
+  input::placeholder {
+    color: var(--sub);
+    opacity: 1;
+  }
+
+  select, button {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  output, h2 {
+    font: 0.8125rem/1.4 var(--kernel-font-mono);
+    color: var(--sub);
+  }
+
+  h2 {
+    margin-block: var(--kernel-space-8) 0;
+    scroll-margin-block-start: 7rem;
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .catalogue a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    grid-template-areas: "name tag arrow" "summary tag arrow";
+    align-items: center;
+    gap: var(--kernel-space-1) var(--kernel-space-5);
+    padding-block: var(--kernel-space-4);
+    border-block-end: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .name {
+    grid-area: name;
+    font-size: clamp(1.125rem, 3cqi, 1.5rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.038em;
+  }
+
+  .summary {
+    grid-area: summary;
+    color: var(--sub);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .catalogue code {
+    grid-area: tag;
+    padding: 0;
+    background: none;
+    color: var(--sub);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  svg {
+    flex: none;
+    grid-area: arrow;
+  }
+
+  b, a:is(:hover, :focus-visible) :is(.name, svg), label:focus-within svg {
+    color: var(--kernel-accent-11);
+  }
+
+  b {
+    font-weight: 540;
+  }
+
+  button, a:is(:hover, :focus-visible) .name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @container (max-width: 34rem) {
+    search:not([hidden]) {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      row-gap: 0;
+      padding-block: var(--kernel-space-1);
+    }
+
+    label {
+      flex-basis: 100%;
+    }
+
+    .catalogue a {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name arrow" "summary summary" "tag tag";
+      column-gap: var(--kernel-space-2);
+    }
+  }
+</style>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
+import { Petals } from "../Petals";
+import { useEffect, useRef, type PointerEvent } from "react";
 import type { AccentName } from "../../lib/theme";
 import type { Settings } from "./examples";
 
-const palette: AccentName[] = ["red", "orange", "amber", "green", "blue", "violet", "teal"];
 const ticks = Array.from({ length: 71 }, (_, i) => (
   <path
     key={i}
@@ -11,38 +11,6 @@ const ticks = Array.from({ length: 71 }, (_, i) => (
     d={i % 5 ? "M160 2v5" : "M160 2v11"}
   />
 ));
-
-function Petals({ settings, select }: { settings: Settings; select?: (name: AccentName) => void }) {
-  return (
-    <span
-      className="flower"
-      role={select ? "group" : undefined}
-      aria-label={select && "Choose an accent colour"}
-    >
-      {palette.map((name, i) => {
-        const props = {
-          "data-kernel-accent": name,
-          hidden: name === "teal" && !settings.centre,
-          style: { "--a": i * 60 + 15 + "deg" } as CSSProperties,
-        };
-        const label = name[0].toUpperCase() + name.slice(1);
-        return select ? (
-          <button
-            key={name}
-            {...props}
-            className="petal"
-            title={label}
-            aria-label={label}
-            aria-pressed={name === settings.accent}
-            onClick={() => select(name)}
-          />
-        ) : (
-          <i key={name} {...props} className={name === settings.accent ? "chosen" : undefined} />
-        );
-      })}
-    </span>
-  );
-}
 
 type DialProps = {
   settings: Settings;

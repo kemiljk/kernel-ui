@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { navigate } from "astro:transitions/client";
-import { Button, Dialog } from "@kernelui-lib/react";
+import { Dialog } from "@kernelui-lib/react";
 import { HamburgerMenuIcon } from "./icons";
 
 interface MobileNavProps {
@@ -111,17 +111,16 @@ export default function MobileNav({ children }: MobileNavProps) {
 
   return (
     <>
-      <Button
+      <button
         type="button"
-        variant="secondary"
-        size="sm"
         className="mobile-nav-trigger"
+        aria-label="Docs menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
-        iconStart={<HamburgerMenuIcon width="16" height="16" />}
         onClick={() => setOpen(true)}
       >
-        Docs menu
-      </Button>
+        <HamburgerMenuIcon width="21" height="21" />
+      </button>
       <Dialog
         ref={dialogRef}
         open={open}

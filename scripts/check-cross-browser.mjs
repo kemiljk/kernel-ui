@@ -577,6 +577,31 @@ def("schema-renderer: renders the sample form with labelled fields", async (page
   assert(unlabelled === 0, `${unlabelled} unlabelled field(s)`);
 });
 
+def("docs: find native HTML, return to the filtered list, and open a guide on mobile", async (page) => {
+  await open(page, "/components/");
+  const input = page.getByRole("searchbox", { name: "Find by name or HTML" });
+  await input.fill('<input type="range">');
+  await input.press("Enter");
+  await page.waitForURL(`${base}/components/slider/`);
+  await page.goBack();
+  await input.waitFor();
+  assert((await input.inputValue()) === '<input type="range">', "Back lost the catalogue filter");
+  const matches = page.locator(".catalogue li:visible a");
+  assert((await matches.count()) === 1 && (await matches.getAttribute("href")) === "/components/slider/", "wrong matches");
+
+  await page.getByRole("button", { name: "Theme", exact: true }).click();
+  await page.locator(".theme-colours [data-kernel-accent=blue]").click();
+  await page.getByRole("button", { name: "Sharp", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Docs menu" }).click();
+  await page.locator('dialog[open] a[href="/theming/"]').click();
+  await page.waitForURL(`${base}/theming/`);
+  await page.locator('.docs-markdown a[href="/theming.md"]').waitFor();
+  assert((await page.getAttribute("html", "data-kernel-accent")) === "blue", "navigation lost the accent");
+  assert((await page.evaluate(() => document.documentElement.style.getPropertyValue("--kernel-radius-base"))) === "0px", "navigation lost Sharp");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "guide overflows the phone");
+}, { viewport: { width: 390, height: 844 }, hasTouch: true });
+
 def("homepage: the dial, native input, sample, and mobile readout stay in sync", async (page) => {
   await open(page, "/");
   const dial = page.getByRole("slider", { name: "Petal width dial" });

@@ -74,31 +74,33 @@ const dialogSnippet = `<Dialog
       The table below is generated from the shared registry. Run
       <code>kernel docs &lt;shadcn-name&gt;</code> for details on any row.
     </p>
-    <table>
-      <thead>
-        <tr>
-          <th>Kernel</th>
-          <th>shadcn alias</th>
-          <th>React export</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          mappable.map((entry) => (
-            <tr>
-              <td><a href={`/components/${entry.slug}/`}>{entry.name}</a></td>
-              <td>{entry.shadcnAliases?.join(", ")}</td>
-              <td><code>{entry.reactExports[0]}</code></td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
+    <div class="docs-table-scroll">
+      <table class="docs-table">
+        <thead>
+          <tr>
+            <th>Kernel</th>
+            <th>shadcn alias</th>
+            <th>React export</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            mappable.map((entry) => (
+              <tr>
+                <td><a href={`/components/${entry.slug}/`}>{entry.name}</a></td>
+                <td>{entry.shadcnAliases?.join(", ")}</td>
+                <td><code>{entry.reactExports[0]}</code></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
 
     <h2>Structural differences to plan for</h2>
     {
       structural.map((entry) => (
-        <div>
+        <div class="migration-notes">
           <h3>{entry.name}</h3>
           <ul>
             {entry.migrationCaveats?.map((caveat) => <li>{caveat}</li>)}
