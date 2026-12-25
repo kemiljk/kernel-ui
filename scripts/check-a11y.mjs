@@ -8,6 +8,11 @@
  * chrome is not part of the published packages. Fails on any serious or
  * critical violation; minor and moderate ones are listed but don't fail.
  *
+ * Before scanning, islands are hydrated (Astro `client:visible`) and
+ * auto-playing streams / one-shot fade-ins are allowed to settle — otherwise
+ * axe flags StreamingMarkdown's mid-fade `.fresh` words as color-contrast
+ * failures depending on engine timing.
+ *
  * `Date` is pinned to FIXED_TIME so calendar demos (DatePicker /
  * DateRangePicker) always render the same month — including leading
  * outside days — instead of flipping with the wall clock. December 15
@@ -76,6 +81,110 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const base = `http://127.0.0.1:${server.address().port}`;
 
+/**
+ * Astro `client:visible` islands only hydrate once scrolled into view, and
+ * drop their `ssr` attribute when done. Scroll a real box into view, then
+ * wait on that attribute — same target as check-patterns / screenshot-suite,
+ * without a fixed poll sleep.
+ */
+async function waitForHydration(page) {
+  const islandCount = await page.evaluate(() => {
+    const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+    return Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+      regions.some((region) => region.contains(island) || island.contains(region)),
+    ).length;
+  });
+  for (let index = 0; index < islandCount; index++) {
+    const needsHydration = await page.evaluate((i) => {
+      const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+      const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+        regions.some((region) => region.contains(island) || island.contains(region)),
+      );
+      const island = islands[i];
+      if (!island?.hasAttribute("ssr")) return false;
+      // Astro observes the island's children. React can emit an invisible
+      // image preload before the rendered example, so find a real box.
+      const target = Array.from(island.children).find((child) => child.getClientRects().length);
+      target?.scrollIntoView({ block: "center" });
+      return true;
+    }, index);
+    if (!needsHydration) continue;
+    try {
+      await page.waitForFunction(
+        (i) => {
+          const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+          const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+            regions.some((region) => region.contains(island) || island.contains(region)),
+          );
+          return !islands[i]?.hasAttribute("ssr");
+        },
+        index,
+        { timeout: 15000 },
+      );
+    } catch {
+      const url = await page.evaluate((i) => {
+        const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+        const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+          regions.some((region) => region.contains(island) || island.contains(region)),
+        );
+        return islands[i]?.getAttribute("component-url") ?? `island ${i}`;
+      }, index);
+      throw new Error(`check-a11y: islands never hydrated: ${url}`);
+    }
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+/**
+ * Streaming demos fade new content in from opacity 0 (StreamingMarkdown
+ * words, FileDiff/CodeBlock rows). Axe's color-contrast rule samples that
+ * mid-fade state as a serious violation — flaky across engines and load.
+ *
+ * 1. Wait for auto-playing streams in `.docs-example` to finish (`aria-busy`
+ *    / `data-streaming`). Playgrounds left permanently `streaming` to show
+ *    the attribute are ignored.
+ * 2. Clear page timers so looping demos (FileDiff, CodeBlock) don't restart
+ *    a stream mid-scan.
+ * 3. Wait for one-shot enter/fade animations to end. Infinite loops
+ *    (progress shimmer) stay.
+ */
+async function waitForExamplesSettled(page) {
+  await page.waitForFunction(
+    () => {
+      const examples = Array.from(document.querySelectorAll(".docs-example"));
+      return !examples.some(
+        (root) => root.querySelector('[aria-busy="true"]') || root.querySelector('[data-streaming="true"]'),
+      );
+    },
+    null,
+    { timeout: 20000 },
+  );
+  await page.evaluate(() => {
+    const highest = window.setInterval(() => {}, 1e9);
+    for (let i = 1; i <= highest; i++) {
+      window.clearInterval(i);
+      window.clearTimeout(i);
+    }
+  });
+  await page.waitForFunction(
+    () => {
+      const roots = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+      return roots.every((root) =>
+        Array.from(root.querySelectorAll("*")).every((el) =>
+          (el.getAnimations?.() ?? []).every((animation) => {
+            const timing = animation.effect?.getTiming?.();
+            if (timing && timing.iterations === Infinity) return true;
+            return animation.playState !== "running";
+          }),
+        ),
+      );
+    },
+    null,
+    { timeout: 5000 },
+  );
+}
+
 const SCHEMES = ["light", "dark"];
 const failures = [];
 let checked = 0;
@@ -91,11 +200,11 @@ for (const engine of engines) {
     }, scheme);
     const page = await context.newPage();
     for (const slug of slugs) {
-      await page.goto(`${base}/components/${slug}/`, { waitUntil: "networkidle" });
-      // Let client islands hydrate and entrance animations settle.
-      await page.waitForTimeout(300);
+      await page.goto(`${base}/components/${slug}/`, { waitUntil: "load" });
+      await waitForHydration(page);
       const regions = await page.locator(".docs-example, .prop-playground-stage").count();
       if (regions === 0) continue;
+      await waitForExamplesSettled(page);
       const results = await new AxeBuilder({ page })
         .include(".docs-example")
         .include(".prop-playground-stage")
