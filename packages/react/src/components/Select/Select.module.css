@@ -39,6 +39,7 @@
 .controlWrapper {
   position: relative;
   display: grid;
+  transition: scale var(--kernel-duration-fast) var(--kernel-ease-out);
 }
 
 .select {
@@ -59,8 +60,7 @@
      own label text never drag-selects. */
   -webkit-user-select: none;
   user-select: none;
-  transition: border-color var(--kernel-duration-fast) var(--kernel-ease-out),
-    scale var(--kernel-duration-fast) var(--kernel-ease-out);
+  transition: border-color var(--kernel-duration-fast) var(--kernel-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -69,7 +69,7 @@
   }
 }
 
-.select:active:not(:disabled) {
+.controlWrapper:has(> .select:active:not(:disabled)) {
   scale: var(--kernel-scale-press);
 }
 
@@ -140,11 +140,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .controlWrapper {
+    transition: none;
+  }
+
   .select {
     transition: border-color var(--kernel-duration-fast) linear;
   }
 
-  .select:active:not(:disabled) {
+  .controlWrapper:has(> .select:active:not(:disabled)) {
     scale: 1;
   }
 
