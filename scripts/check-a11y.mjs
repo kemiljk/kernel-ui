@@ -83,26 +83,56 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 /**
  * Astro `client:visible` islands only hydrate once scrolled into view, and
- * drop their `ssr` attribute when done. Same approach as check-patterns /
- * screenshot-suite: scroll a real box into view, then wait.
+ * drop their `ssr` attribute when done. Scroll a real box into view, then
+ * wait on that attribute — same target as check-patterns / screenshot-suite,
+ * without a fixed poll sleep.
  */
 async function waitForHydration(page) {
-  const pending = await page.evaluate(async () => {
+  const islandCount = await page.evaluate(() => {
     const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
-    const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+    return Array.from(document.querySelectorAll("astro-island")).filter((island) =>
       regions.some((region) => region.contains(island) || island.contains(region)),
-    );
-    const deadline = Date.now() + 15000;
-    for (const island of islands) {
-      if (!island.hasAttribute("ssr")) continue;
+    ).length;
+  });
+  for (let index = 0; index < islandCount; index++) {
+    const needsHydration = await page.evaluate((i) => {
+      const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+      const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+        regions.some((region) => region.contains(island) || island.contains(region)),
+      );
+      const island = islands[i];
+      if (!island?.hasAttribute("ssr")) return false;
+      // Astro observes the island's children. React can emit an invisible
+      // image preload before the rendered example, so find a real box.
       const target = Array.from(island.children).find((child) => child.getClientRects().length);
       target?.scrollIntoView({ block: "center" });
-      while (island.hasAttribute("ssr") && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 20));
+      return true;
+    }, index);
+    if (!needsHydration) continue;
+    try {
+      await page.waitForFunction(
+        (i) => {
+          const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+          const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+            regions.some((region) => region.contains(island) || island.contains(region)),
+          );
+          return !islands[i]?.hasAttribute("ssr");
+        },
+        index,
+        { timeout: 15000 },
+      );
+    } catch {
+      const url = await page.evaluate((i) => {
+        const regions = Array.from(document.querySelectorAll(".docs-example, .prop-playground-stage"));
+        const islands = Array.from(document.querySelectorAll("astro-island")).filter((island) =>
+          regions.some((region) => region.contains(island) || island.contains(region)),
+        );
+        return islands[i]?.getAttribute("component-url") ?? `island ${i}`;
+      }, index);
+      throw new Error(`check-a11y: islands never hydrated: ${url}`);
     }
-    window.scrollTo(0, 0);
-    return islands.filter((island) => island.hasAttribute("ssr")).map((island) => island.getAttribute("component-url"));
-  });
-  if (pending.length) throw new Error(`check-a11y: islands never hydrated: ${pending.join(", ")}`);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
@@ -170,7 +200,7 @@ for (const engine of engines) {
     }, scheme);
     const page = await context.newPage();
     for (const slug of slugs) {
-      await page.goto(`${base}/components/${slug}/`, { waitUntil: "networkidle" });
+      await page.goto(`${base}/components/${slug}/`, { waitUntil: "load" });
       await waitForHydration(page);
       const regions = await page.locator(".docs-example, .prop-playground-stage").count();
       if (regions === 0) continue;
